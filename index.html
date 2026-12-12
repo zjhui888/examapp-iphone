@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="出科考核" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="description" content="27个科室的中西医结合出科考核练习，每场100道题，计时60分钟。" />
+  <link rel="icon" type="image/png" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icon-180.png" sizes="180x180" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="style.css" />
+  <title>中西医结合出科考核</title>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <section id="setupView" class="view setup-view">
+      <header class="setup-head">
+        <img class="app-logo" src="assets/icon-512.png" alt="参考图标" />
+        <div class="brand-lines"><strong>中西医结合出科考核</strong><small>27 个科室 · 练习题库 · 支持考核 1/2</small></div>
+      </header>
+      <div class="install-strip" id="installStrip">
+        <div class="install-mark" aria-hidden="true">＋</div>
+        <div class="install-text"><strong>添加到手机主屏幕</strong><small>全屏体验 · 题库离线可用</small></div>
+        <button type="button" id="installBtn" class="install-trigger">安装方法</button>
+      </div>
+      <div class="setup-content">
+        <h1>开始考试</h1><p class="lead">先填写个人信息，再选择科室及考核场次。</p>
+        <form id="setupForm" novalidate>
+          <label class="field-label" for="personName">姓名</label>
+          <input class="field" type="text" id="personName" maxlength="20" placeholder="请输入姓名" required autocomplete="name" />
+          <label class="field-label" for="personPhone">手机号码</label>
+          <input class="field" type="tel" id="personPhone" maxlength="20" inputmode="tel" placeholder="请输入手机号码（仅保存在本机）" required autocomplete="tel" />
+          <label class="field-label" for="department">考试科室</label>
+                    <select class="field" id="department" required>
+            <option value="">点击选择考试科室（共27个）</option>
+            <option value="ICU">ICU</option>
+            <option value="超声医学科">超声医学科</option>
+            <option value="儿科">儿科</option>
+            <option value="耳鼻喉科">耳鼻喉科</option>
+            <option value="放射科">放射科</option>
+            <option value="肺病科">肺病科</option>
+            <option value="风湿病科">风湿病科</option>
+            <option value="妇产科">妇产科</option>
+            <option value="肝病科">肝病科</option>
+            <option value="肛肠二科">肛肠二科</option>
+            <option value="肛肠一科">肛肠一科</option>
+            <option value="骨伤科">骨伤科</option>
+            <option value="急诊科">急诊科</option>
+            <option value="康复科">康复科</option>
+            <option value="老年病科">老年病科</option>
+            <option value="脑病科">脑病科</option>
+            <option value="内分泌科">内分泌科</option>
+            <option value="皮肤科">皮肤科</option>
+            <option value="脾胃科">脾胃科</option>
+            <option value="普外科">普外科</option>
+            <option value="肾病科">肾病科</option>
+            <option value="心病科">心病科</option>
+            <option value="眼科">眼科</option>
+            <option value="药学部">药学部</option>
+            <option value="针灸科">针灸科</option>
+            <option value="治未病科">治未病科</option>
+            <option value="肿瘤科">肿瘤科</option>
+          </select>
+          <details class="dept-fallback" id="deptFallback">
+            <summary>下拉选择不了？点击这里展开全部 27 个科室</summary>
+            <div class="dept-grid" role="group" aria-label="选择科室">
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="ICU"><span>ICU</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="超声医学科"><span>超声医学科</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="儿科"><span>儿科</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="耳鼻喉科"><span>耳鼻喉科</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="放射科"><span>放射科</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="肺病科"><span>肺病科</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="风湿病科"><span>风湿病科</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="妇产科"><span>妇产科</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="肝病科"><span>肝病科</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="肛肠二科"><span>肛肠二科</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="肛肠一科"><span>肛肠一科</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="骨伤科"><span>骨伤科</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="急诊科"><span>急诊科</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="康复科"><span>康复科</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="老年病科"><span>老年病科</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="脑病科"><span>脑病科</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="内分泌科"><span>内分泌科</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="皮肤科"><span>皮肤科</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="脾胃科"><span>脾胃科</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="普外科"><span>普外科</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="肾病科"><span>肾病科</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="心病科"><span>心病科</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="眼科"><span>眼科</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="药学部"><span>药学部</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="针灸科"><span>针灸科</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="治未病科"><span>治未病科</span></label>
+              <label class="dept-chip"><input type="radio" name="deptQuick" value="肿瘤科"><span>肿瘤科</span></label>
+            </div>
+          </details>
+          <p class="js-warning" id="jsWarning">⚠️ 当前页面还未启动交互脚本。如果你是在聊天附件或 iPhone“文件”中预览，通常不能运行考试。需要通过 Safari 打开已部署的网页版，才能进入考试。</p>
+
+          <label class="field-label">考核场次</label>
+          <div class="round-picker" role="radiogroup" aria-label="考核场次">
+            <label class="round-item"><input type="radio" name="version" value="1" checked><span>出科考核 1</span></label>
+            <label class="round-item"><input type="radio" name="version" value="2"><span>出科考核 2</span></label>
+          </div>
+          <div class="exam-facts">
+            <div><b>100</b><span>试题总数</span></div><div><b>60</b><span>考试分钟</span></div><div><b>3</b><span>A1 / A2 / X 题型</span></div>
+          </div>
+          <div class="mix-desc">题型配比：A1 型 50 题（单选） · A2 型 30 题（单选） · X 型 20 题（多选）。每次开考随机生成试卷。</div>
+          <button class="primary-btn" id="startBtn" type="submit">进入考试 →</button>
+        </form>
+        <button class="resume-btn hidden" id="resumeBtn">继续上次未完成的考试</button>
+        <p class="privacy">本程序用于出科考核练习，题目为练习题，不代表医院正式题库。姓名与电话仅存储在当前浏览器中，不上传服务器。</p>
+      </div>
+    </section>
+
+    <section id="examView" class="view exam-view hidden">
+      <div class="exam-top">
+        <div class="title-row">
+          <button class="back-btn" id="backBtn" aria-label="返回">‹</button>
+          <div id="examTitle" class="exam-title">儿科出科考核 1</div>
+          <button class="settings-btn" id="settingsBtn" aria-label="设置"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M16 4h8l1.2 4.2 3.9 1.8 4-1.8 5.2 6-2.6 3.4.3 4.7 2.5 3.3-5.2 6-4-1.8-3.9 1.8L24 36h-8l-1.2-4.4-3.9-1.8-4 1.8-5.2-6L4.2 22l.2-4.6L1.7 14l5.2-6 4 1.8 3.9-1.8L16 4Z"/><circle cx="20" cy="20" r="6"/></svg><span>☰</span></button>
+        </div>
+        <div class="candidate-row"><span class="candidate" id="candidateLabel"></span><span class="countdown" id="countdown">60:00</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+      <div class="question-scroll" id="questionScroll">
+        <div class="question-stem"><span id="questionHeader"></span><span id="questionText"></span></div>
+        <div class="options-list" id="optionsList"></div>
+        <div class="question-extra"><span class="mini-note" id="miniNote"></span></div>
+      </div>
+      <div class="pager persistent-pager"><button id="prevBtn">上一题</button><button id="nextBtn">下一题</button></div>
+      <div class="bottom-fixed">
+        <div class="action-toolbar">
+          <button class="action-btn submit" id="submitBtn"><img src="assets/submit.png" alt="" /><span>交卷</span></button>
+          <button class="action-btn" id="refreshBtn"><img src="assets/refresh.png" alt="" /><span>刷新</span></button>
+          <button class="action-btn" id="cardBtn"><img src="assets/card.png" alt="" /><span>答题卡</span></button>
+          <button class="action-btn" id="markBtn"><img src="assets/mark.png" alt="" /><span id="markText">标记</span></button>
+        </div>
+        <nav class="bottom-nav" aria-label="页面导航">
+          <button data-nav="首页"><img src="assets/home.png" alt=""/><span>首页</span></button>
+          <button data-nav="医智通"><img src="assets/ai.png" alt=""/><span>医智通</span></button>
+          <button data-nav="医视在线"><img src="assets/online.png" alt=""/><span>医视在线</span></button>
+          <button class="active" data-nav="考试"><img src="assets/exam.png" alt=""/><span>考试</span></button>
+          <button data-nav="教学"><img src="assets/teach.png" alt=""/><span>教学</span></button>
+          <button data-nav="我的"><img src="assets/mine.png" alt=""/><span>我的</span></button>
+        </nav>
+      </div>
+    </section>
+
+    <section id="resultView" class="view result-view hidden">
+      <header class="result-head"><button id="resultHome" aria-label="返回首页">‹</button><strong>模拟考试成绩</strong><span></span></header>
+      <div class="result-body">
+        <div class="score-hero"><small>本次考试得分</small><strong id="resultScore">0</strong><span>满分 100 分</span></div>
+        <div class="result-meta" id="resultMeta"></div>
+        <div class="result-stats" id="resultStats"></div>
+        <div class="result-actions"><button class="primary-btn" id="reviewBtn">查看试题与解析</button><button class="outline-btn" id="restartBtn">重新组卷</button><button class="outline-btn" id="exportBtn">导出成绩文本</button></div>
+        <p class="privacy">此成绩仅来自本地模拟题库，不能作为正式考试证明或医院考核记录。</p>
+      </div>
+    </section>
+
+    <div class="overlay hidden" id="installOverlay" role="dialog" aria-modal="true" aria-label="安装到主屏幕">
+      <div class="sheet install-sheet">
+        <div class="sheet-head"><strong>添加到手机主屏幕</strong><button data-close="installOverlay" aria-label="关闭">×</button></div>
+        <div class="install-guide" id="installGuide"></div>
+        <button class="primary-btn install-close" id="installCloseBtn">知道了</button>
+      </div>
+    </div>
+    <div class="overlay hidden" id="cardOverlay" role="dialog" aria-modal="true" aria-label="答题卡">
+      <div class="sheet card-sheet">
+        <div class="sheet-head"><strong>答题卡</strong><button data-close="cardOverlay" aria-label="关闭">×</button></div>
+        <div class="card-info" id="cardInfo"></div>
+        <div class="card-legend"><span><i class="dot answered"></i>已答</span><span><i class="dot pending"></i>未答</span><span><i class="dot flagged"></i>已标记</span></div>
+        <div id="cardSections" class="card-sections"></div>
+        <button class="primary-btn sheet-submit" id="sheetSubmit">交卷</button>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="考试设置">
+      <div class="sheet settings-sheet"><div class="sheet-head"><strong>考试设置</strong><button data-close="settingsOverlay" aria-label="关闭">×</button></div>
+        <p class="settings-item">本场考试：<b>60 分钟 / 100 题</b></p><div class="settings-item">文字大小 <button class="font-btn" data-size="-1">A-</button> <button class="font-btn" data-size="1">A+</button></div>
+        <p class="sheet-hint">考试进度自动保存在本机。返回首页后仍可继续答题；再次开考会替换原试卷。</p>
+        <button class="outline-btn full" id="exitExam">返回考试设置页面</button>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="confirmOverlay" role="dialog" aria-modal="true" aria-label="确认交卷">
+      <div class="confirm-box"><h3 id="confirmTitle">确认交卷？</h3><p id="confirmDetail"></p><div class="confirm-actions"><button id="cancelSubmit">继续答题</button><button id="confirmSubmit">确认交卷</button></div></div>
+    </div>
+
+    <div class="overlay hidden" id="reviewOverlay" role="dialog" aria-modal="true" aria-label="试题解析">
+      <div class="review-sheet"><div class="sheet-head"><strong>试题解析</strong><button data-close="reviewOverlay">×</button></div><div class="review-filter"><button class="filter-selected" data-filter="all">全部试题</button><button data-filter="wrong">错题/未答</button><button data-filter="marked">标记题</button></div><div id="reviewContent" class="review-content"></div></div>
+    </div>
+    <div class="toast hidden" id="toast" role="status"></div>
+  </div>
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
