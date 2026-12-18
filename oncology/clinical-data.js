@@ -1,5 +1,5 @@
 /* Beginner explanations and source-bound protocol examples. No patient orders. */
-const CLINICAL_VERSION='20261218-5';
+const CLINICAL_VERSION='20261218-6';
 const CLINICAL_REFERENCES={
  recist:['RECIST 1.1 · EORTC（标准定义参考）','https://recist.eortc.org/recist-1-1-2/'],
  ctcae:['NCI CTCAE v5.0（分级采用此版本，不混用v6）','https://ctep.cancer.gov/protocoldevelopment/electronic_applications/ctc.htm'],
@@ -9,6 +9,24 @@ const CLINICAL_REFERENCES={
  cis:['Accord顺铂美国标签 · 2024-12-03更新，已核对用法与监测段','https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b2b029f5-0d7e-4e7f-accc-b722aec34c68'],
  bsa:['Mosteller RD. NEJM 1987 · 体表面积公式','https://doi.org/10.1056/NEJM198710223171717']
 };
+const CLINICAL_GLOSSARY=[
+ ['病理/组织型','显微镜下属于哪一类肿瘤，是选择治疗的起点。'],
+ ['ECOG / PS','体力状态：日常还能活动和自理到什么程度；不是癌症分期。'],
+ ['ER / PR / HR','ER=雌激素受体，PR=孕激素受体；HR=激素受体。乳腺阳性可能提示内分泌治疗获益。'],
+ ['HER2','一种生长信号蛋白/基因；蛋白高表达、基因扩增与突变是不同检测结果。'],
+ ['PD-L1 CPS / TPS / IC','PD-L1的不同计分方法。CPS综合特定肿瘤和免疫细胞，TPS为肿瘤细胞比例，IC为免疫细胞相关评分；不能把同一数字跨方法互换。'],
+ ['MSI-H / dMMR','微卫星高度不稳定/错配修复缺陷，提示DNA修复异常；在部分情境影响免疫或辅助治疗选择。MSS/pMMR是另一种状态。'],
+ ['BRCA / HRR / HRD','BRCA是基因；HRR指同源重组修复通路；HRD指相关修复缺陷状态。三者不能简单画等号。'],
+ ['胚系 / 体细胞','胚系变异可能涉及遗传和家族咨询；体细胞变异发生在肿瘤等细胞。发现变异还需判定是否有临床意义。'],
+ ['IHC / FISH / NGS','分别为免疫组化、荧光原位杂交、下一代测序；检测的对象/阈值不同，不能只看“阳性”两字。'],
+ ['DPD / UGT1A1','与氟嘧啶或伊立替康处理有关的代谢因素；异常可能增加毒性。检测与调整须按具体药物协议。'],
+ ['ANC / FN','ANC=中性粒细胞绝对计数；FN=发热性中性粒细胞缺乏，是可能危及生命的治疗并发症。'],
+ ['G-CSF / ESA / rhTPO','分别帮助粒细胞、红细胞或血小板相关生成的药物类别；不能互相替代，不是同一“升血药”。'],
+ ['LVEF / QTc','LVEF为左心室射血分数（泵血功能指标）；QTc为校正QT间期（心电复极指标），是不同监测。'],
+ ['器官危象','肿瘤导致严重、紧迫的器官功能受损；有肝/肺转移并不自动就是内脏危象。'],
+ ['铂敏感 / 铂耐药','对既往铂类治疗的反应、停药间隔及疾病特征的综合分流；不同癌种定义不能互套。'],
+ ['ONS / EN / PN','ONS为口服营养补充；EN为肠内营养（经消化道）；PN为肠外营养（静脉）。能吃、能用肠道时通常优先经口/肠内。']
+];
 // Reading order: common cancers first, then specialized diseases, then ward topics.
 // This is an editorial learning order, not an incidence ranking of mixed categories.
 const CLINICAL_ORDER=['lung','crc','liver','gastric','breast','esophagus','cervix','prostate','pancreas','urothelial','renal','lymphoma','endometrium','ovary','headneck','npc','bile','hematology','myeloma','net','melanoma','sarcoma','gynrare','nutrition','platelet','anemia','immunotherapy','irAE','pain','particle'];

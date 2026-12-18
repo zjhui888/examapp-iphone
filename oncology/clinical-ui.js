@@ -3,7 +3,7 @@ const clinicalEscape=x=>escapeHTML(x);
 function refLink(id){const r=CLINICAL_REFERENCES[id];return `<a href="${clinicalEscape(r[1])}" target="_blank" rel="noopener">${clinicalEscape(r[0])} ↗</a>`;}
 function clinicalBox(title,text,klass=''){return `<section class="clinical-box ${klass}"><h3>${clinicalEscape(title)}</h3><p>${clinicalEscape(text)}</p></section>`;}
 function simpleTable(head,rows){return `<div class="table-scroll"><table class="clinical-table"><thead><tr>${head.map(x=>`<th scope="col">${clinicalEscape(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map((x,i)=>`<${i?'td':'th'}${i?'':' scope="row"'}>${clinicalEscape(x)}</${i?'td':'th'}>`).join('')}</tr>`).join('')}</tbody></table></div>`;}
-function abbreviationDetails(text){const found=ABBREVIATIONS.filter(([s])=>new RegExp('(?:^|[^A-Za-z0-9])'+s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=$|[^A-Za-z0-9])','i').test(text));return found.length?`<details class="abbr-details"><summary>看懂本条缩写（${found.length}项）</summary>${simpleTable(['缩写','字母/词根对应什么'],found)}</details>`:'';}
+function abbreviationDetails(text){const found=ABBREVIATIONS.filter(([s])=>new RegExp('(?:^|[^A-Za-z0-9])'+s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=$|[^A-Za-z0-9])','i').test(text));return found.length?`<details class="abbr-details" open><summary>看懂本条缩写（${found.length}项）</summary>${simpleTable(['缩写','字母/词根对应什么'],found)}</details>`:'';}
 function guidePhaseOf(x){
  const c=CANCERS.find(c=>c.id===x.cancer),t=x.subtype+' '+x.condition;
  if(c?.kind==='care'||['支持治疗','放疗'].includes(String(x.line)))return '查房支持/放疗专题';
@@ -22,6 +22,7 @@ function renderLearn(){
  html+=simpleTable(['治疗阶段','用普通话理解'],[['新辅助（术前）','先用药/放疗缩小病变，争取或改善后续手术。'],['辅助（术后）','肉眼病灶已经处理后，降低微小残留导致复发的风险。'],['根治性放化疗','以清除疾病为目标的非手术局部综合治疗。'],['晚期系统一线','在对应晚期/复发情境下的初始全身治疗；必须看既往辅助治疗和复发间隔。'],['二线/三线以后','进展或不能耐受后重新分流。局部进展、换药原因、既往暴露会改变选择。'],['维持','有效初始治疗后的延续，不自动算新一线。']]);
  const paths=STAGE_PATHS[current.id];if(paths)html+='<h3 class="section-title">按治疗情境找路</h3>'+simpleTable(['情境','先做的判断'],paths)+'<p class="small">这是路径概念，未把所有精确分期和方案核对完；点击“2026原页条目”核对实际适用条件。缺项不能理解为指南没有推荐。</p>';
  html+='<div class="mini-links"><button data-open-view="guide">查看本癌种原页条目 →</button><button data-open-view="protocol">展开缩写与剂量 →</button></div>';
+ html+='<details class="clinical-details"><summary>常见术语用普通话解释</summary>'+simpleTable(['术语','怎么理解'],CLINICAL_GLOSSARY)+'</details>';
  html+='<h3 class="section-title">靶向、免疫究竟在做什么</h3>'+clinicalBox('靶向治疗','药物对准肿瘤依赖的某个分子靶点或通路。有的需要特定突变/融合，有的按蛋白表达或癌种选择。口服不等于副作用小；“基因有异常”不等于“任何靶向药都能用”。')+clinicalBox('免疫治疗','常见PD-1/PD-L1药帮助解除免疫抑制。并非只适用于某种突变，也不是所有PD-L1阳性都能单药。癌种、具体药物、分期/线次、驱动基因、PD-L1评分方法、MSI/MMR及既往免疫都影响选择。')+clinicalBox('ADC与抗血管','ADC是一种抗体连着药物载荷的成品药，不是把两瓶药混合。抗血管药抑制供血通路，需特别看血压、尿蛋白、出血和伤口。');
  html+='<details class="clinical-details"><summary>按检测结果理解靶向/免疫（展开）</summary>'+simpleTable(['癌种','先查什么','为什么查','不能误读为'],MOLECULAR_ROWS)+'<p class="small">标志物教学表；具体推荐回查癌种2026原页条目及当前中国说明书，本表不自动选择药物。</p></details>';
  if(current.id==='breast')html+='<h3 class="section-title">乳腺内分泌：绝经前后分开看</h3>'+simpleTable(['问题','怎么理解','2026原文定位'],ENDOCRINE)+simpleTable(['药物/缩写','原页剂量例','适用/限制'],ENDO_DOSES);
@@ -109,4 +110,11 @@ function calculateTeaching(type){
   $(target).classList.remove('calc-error');
  }catch(e){out=e.message;$(target).classList.add('calc-error');}
  $(target).textContent=out;
+}
+function invalidateTeaching(event){
+ if(view!=='tools')return;
+ const box=event.target.closest('.clinical-box');
+ if(box)for(const result of box.querySelectorAll('.calc-result')){
+  if(result.textContent){result.textContent='输入已更改，旧结果已清除。请重新计算。';result.classList.remove('calc-error');}
+ }
 }
