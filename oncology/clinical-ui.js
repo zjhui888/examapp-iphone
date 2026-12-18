@@ -13,25 +13,24 @@ function guidePhaseOf(x){
  if(/IV期|Ⅳ|转移|复发|mHSPC|mCRPC|广泛期|晚期|姑息|耐药|失败/.test(t))return '晚期/复发情境（详见条件）';
  return '病期待结构化（不能自动套用）';
 }
+function teachingReferences(refs=[]){return refs.length?'<div class="mini-links"><b>核查来源：</b>'+refs.map(([label,url])=>'<a href="'+escapeHTML(url)+'" target="_blank" rel="noopener">'+escapeHTML(label)+' ↗</a>').join('')+'</div>':'';}
 function renderLearn(){
- const a=ANATOMY[current.id];let html='<p class="panel-intro">建议按顺序看：①病变在哪里、扩散到哪里 → ②现在的治疗目标 → ③分型与标志物 → ④原页方案 → ⑤剂量、配制和监测。这里的概念教学与“已核对2026原页条目”分开标识。</p>';
- html+=`<div class="learning-steps"><span>看范围</span><span>定目标</span><span>查分型</span><span>选方案</span><span>核用法</span></div>`;
- if(a)html+=simpleTable(['先认识这个癌种','初学者要点'],[['好发/原发部位',a[0]],['邻近侵犯',a[1]],['常见淋巴引流/受累',a[2]],['常见远处扩散',a[3]],['治疗前先分清',a[4]]])+`<p class="small">为一般解剖/临床概念，不能用来推断个体一定发生转移，也不是区域淋巴结的完整TNM定义。${refLink('nci')}</p>`;
- else html+=clinicalBox('这是查房专题',current.tests+'。支持治疗按病因、严重程度、器官功能和既往处理评估，不使用癌症一二三线编号。');
- html+=clinicalBox('分期、线次、推荐等级：三个不同问题','分期（例如II、III、IV期）说病变范围；线次（一线、二线）说某个治疗情境下第几套系统治疗；推荐等级（I、II、III级）说指南推荐力度。III期不等于三线，II级推荐不等于二线。');
- html+=simpleTable(['治疗阶段','用普通话理解'],[['新辅助（术前）','先用药/放疗缩小病变，争取或改善后续手术。'],['辅助（术后）','肉眼病灶已经处理后，降低微小残留导致复发的风险。'],['根治性放化疗','以清除疾病为目标的非手术局部综合治疗。'],['晚期系统一线','在对应晚期/复发情境下的初始全身治疗；必须看既往辅助治疗和复发间隔。'],['二线/三线以后','进展或不能耐受后重新分流。局部进展、换药原因、既往暴露会改变选择。'],['维持','有效初始治疗后的延续，不自动算新一线。']]);
- const paths=STAGE_PATHS[current.id];if(paths)html+='<h3 class="section-title">按治疗情境找路</h3>'+simpleTable(['情境','先做的判断'],paths)+'<p class="small">这是路径概念，未把所有精确分期和方案核对完；点击“2026原页条目”核对实际适用条件。缺项不能理解为指南没有推荐。</p>';
- html+='<div class="mini-links"><button data-open-view="guide">查看本癌种原页条目 →</button><button data-open-view="protocol">展开缩写与剂量 →</button></div>';
- html+='<details class="clinical-details"><summary>常见术语用普通话解释</summary>'+simpleTable(['术语','怎么理解'],CLINICAL_GLOSSARY)+'</details>';
- html+='<h3 class="section-title">靶向、免疫究竟在做什么</h3>'+clinicalBox('靶向治疗','药物对准肿瘤依赖的某个分子靶点或通路。有的需要特定突变/融合，有的按蛋白表达或癌种选择。口服不等于副作用小；“基因有异常”不等于“任何靶向药都能用”。')+clinicalBox('免疫治疗','常见PD-1/PD-L1药帮助解除免疫抑制。并非只适用于某种突变，也不是所有PD-L1阳性都能单药。癌种、具体药物、分期/线次、驱动基因、PD-L1评分方法、MSI/MMR及既往免疫都影响选择。')+clinicalBox('ADC与抗血管','ADC是一种抗体连着药物载荷的成品药，不是把两瓶药混合。抗血管药抑制供血通路，需特别看血压、尿蛋白、出血和伤口。');
- html+='<details class="clinical-details"><summary>按检测结果理解靶向/免疫（展开）</summary>'+simpleTable(['癌种','先查什么','为什么查','不能误读为'],MOLECULAR_ROWS)+'<p class="small">标志物教学表；具体推荐回查癌种2026原页条目及当前中国说明书，本表不自动选择药物。</p></details>';
- if(current.id==='breast')html+='<h3 class="section-title">乳腺内分泌：绝经前后分开看</h3>'+simpleTable(['问题','怎么理解','2026原文定位'],ENDOCRINE)+simpleTable(['药物/缩写','原页剂量例','适用/限制'],ENDO_DOSES);
- return html;
+ const id=current.id,a=ANATOMY[id],paths=STAGE_PATHS[id],met=METASTASIS[id],mol=PRECISION[id];
+ let html='';
+ if(met?.rows.length)html+='<h3 class="section-title">'+(['lymphoma','hematology','myeloma'].includes(id)?'按病理比较受累范围':'按病理或分子类型比较转移')+'</h3><p class="small">按研究人群看分布，不用群体倾向推断个体。</p>'+simpleTable(['类型','原发或局部/区域受累','其他部位','查房区分'],met.rows)+teachingReferences(met.refs);
+ if(a)html+='<details class="clinical-details"'+(met?.rows.length?'':' open')+'><summary>本癌种的原发、局部侵犯与分期提示</summary>'+simpleTable(['项目','要点'],[['原发部位',a[0]],['邻近侵犯',a[1]],['区域引流',a[2]],['远处播散',a[3]],['治疗前先分清',a[4]]].filter(r=>r[1]))+'</details>';
+ if(mol?.rows.length)html+='<h3 class="section-title">检测结果 → 对应药物 → 作用原理</h3>'+simpleTable(['检测结果或治疗情境','药物类别与机制','病期、线次和不能替代的条件'],mol.rows)+teachingReferences(mol.refs)+'<p class="small">表中标注的美国批准及境外研究不能替代中国说明书、院内路径和当前患者适应证核对。</p>';
+ if(paths?.length)html+='<h3 class="section-title">按治疗情境找路</h3>'+simpleTable(['情境','先做的判断'],paths);
+ if(id==='breast')html+='<h3 class="section-title">乳腺癌内分泌治疗：绝经前后分开看</h3>'+simpleTable(['问题','意义','来源'],ENDOCRINE)+simpleTable(['药物/缩写','原页剂量例','适用/限制'],ENDO_DOSES);
+ const gs=GUIDE_ENTRIES.filter(x=>x.cancer===id),rs=REGIMENS.filter(x=>x.cancer===id);
+ if(gs.length||rs.length) html+='<div class="mini-links">'+(gs.length?'<button data-open-view="guide">查看本癌种原页条目 →</button>':'')+(rs.length?'<button data-open-view="protocol">查看本癌种方案 →</button>':'')+'</div>';
+ if(!html&&current.kind==='care'){const main=GUIDE_ENTRIES.filter(x=>x.cancer===id).slice(0,2);return clinicalBox(current.name,current.tests)+(main.length?'<h3 class="section-title">查房先判断什么</h3>'+simpleTable(['情境','先查什么'],main.map(x=>[x.subtype,x.condition]))+'<div class="mini-links"><button data-open-view="guide">查看原页处理条目 →</button></div>':'');}
+ return html || clinicalBox(current.name,current.tests);
 }
-function protocolCard(r){return `<section class="protocol-card" id="protocol-${clinicalEscape(r.id)}"><span class="pill blue">原页剂量已核对 · 非完整医嘱</span><h3>${clinicalEscape(r.name)}</h3><p><b>本卡情境：</b>${clinicalEscape(r.setting)}</p><p class="letters"><b>逐项展开：</b>${clinicalEscape(r.letters)}</p>${simpleTable(['实际药物','剂量（注意单位）','给药日/途径'],r.rows)}<p><b>周期：</b>${clinicalEscape(r.cycle)}</p><p><b>重点监测：</b>${clinicalEscape(r.monitor)}</p><p class="stage-warning">${clinicalEscape(r.note)}</p>${guideSource(r.source)}</section>`;}
+function protocolCard(r){return `<section class="protocol-card" id="protocol-${clinicalEscape(r.id)}"><span class="pill blue">原页剂量已核对 · 非完整医嘱</span><h3>${clinicalEscape(r.name)}</h3><p><b>本卡情境：</b>${clinicalEscape(r.setting)}</p><p class="letters"><b>逐项展开：</b>${clinicalEscape(r.letters)}</p>${simpleTable(['实际药物','类别与作用原理','剂量（注意单位）','给药日/途径'],r.rows.map(([n,d,t])=>[n,drugMechanisms(n).map(x=>x[1]).join('；'),d,t]))}<p><b>周期：</b>${clinicalEscape(r.cycle)}</p><p><b>重点监测：</b>${clinicalEscape(r.monitor)}</p><p class="stage-warning">${clinicalEscape(r.note)}</p>${guideSource(r.source)}</section>`;}
 function renderProtocols(){
  let list=REGIMENS.filter(r=>r.cancer===current.id&&(!query||JSON.stringify(r).toLowerCase().includes(query.toLowerCase())));
- return '<p class="panel-intro">每张卡先写适用情境，再展开缩写、实际药物、剂量、给药日和周期。mg/m²表示要乘体表面积；mg/kg表示要乘体重；固定mg不要再乘。d1/d8=本周期第1/8天；q21d=每21天重复。缩写词根往往代表一整个药名，不能硬拆成每个单字母。</p>'+clinicalBox('先核对制剂，再核对配制','剂量表不自动包含复溶、稀释、输注顺序、预处理、药物相容性、停减药及通路要求。以下卡片是学习用法，不是可直接复制执行的医嘱。')+(list.length?list.map(protocolCard).join(''):clinicalBox('本癌种完整用法卡尚未核对完成','现有2026原页条目保留治疗选择，但尚未补齐相应方案全部剂量/配制。不能拿其他癌种的同缩写直接代替。'))+(current.id==='breast'?'<h3 class="section-title">已核对的内分泌口服剂量</h3>'+simpleTable(['药物','用法','说明'],ENDO_DOSES):'')+'<details class="clinical-details"><summary>全站方案缩写字典</summary>'+simpleTable(['缩写','字母/词根与实际药物'],ABBREVIATIONS)+'</details><h3 class="section-title">具体产品的配制示例</h3>'+MIXING_EXAMPLES.map(x=>`<section class="clinical-box"><h3>${clinicalEscape(x.name)}</h3><p>${clinicalEscape(x.text)}</p><p class="stage-warning">${clinicalEscape(x.limit)}</p><p class="small">${refLink(x.ref)}</p></section>`).join('');
+ return '<p class="panel-intro">每张卡先写适用情境，再展开缩写、实际药物、剂量、给药日和周期。mg/m²表示要乘体表面积；mg/kg表示要乘体重；固定mg不要再乘。d1/d8=本周期第1/8天；q21d=每21天重复。缩写词根往往代表一整个药名，不能硬拆成每个单字母。</p>'+clinicalBox('先核对制剂，再核对配制','剂量表不自动包含复溶、稀释、输注顺序、预处理、药物相容性、停减药及通路要求。以下卡片是学习用法，不是可直接复制执行的医嘱。')+(list.length?list.map(protocolCard).join(''):'')+(current.id==='breast'?'<h3 class="section-title">已核对的内分泌口服剂量</h3>'+simpleTable(['药物','用法','说明'],ENDO_DOSES):'')+'<details class="clinical-details"><summary>全站方案缩写字典</summary>'+simpleTable(['缩写','字母/词根与实际药物'],ABBREVIATIONS)+'</details><h3 class="section-title">具体产品的配制示例</h3>'+MIXING_EXAMPLES.map(x=>`<section class="clinical-box"><h3>${clinicalEscape(x.name)}</h3><p>${clinicalEscape(x.text)}</p><p class="stage-warning">${clinicalEscape(x.limit)}</p><p class="small">${refLink(x.ref)}</p></section>`).join('');
 }
 function drugMonitorHTML(d){
  const base='用药前核对血常规（含中性粒细胞绝对值ANC、血小板、Hb）、肝肾功能、现用药/过敏史；治疗中按该产品规定频次和症状复查。';
@@ -50,33 +49,34 @@ function drugDosesHTML(d){
 }
 function renderSupport(){
  let html='<p class="panel-intro">支持治疗先看病因与严重程度。分级帮助描述毒性，不会单独决定升白针、输血、激素或抗菌药；发热、出血、器官损害会改变处理优先级。</p>';
- html+='<h3 class="section-title">骨髓抑制：三条血细胞线分开看</h3>'+simpleTable(['CTCAE v5.0项目','1级','2级','3级','4级'],[
- ['ANC ×10⁹/L','低于正常下限且≥1.5','≥1.0且<1.5','≥0.5且<1.0','<0.5'],
- ['血小板 ×10⁹/L','低于正常下限且≥75','≥50且<75','≥25且<50','<25'],
- ['Hb g/L','低于正常下限且≥100','≥80且<100','<80；或需输血干预','危及生命，需紧急干预（不是单一Hb数字）']
- ])+`<p class="small">正常下限依本院实验室；5级表示死亡。血象分级不能替代贫血病因/症状及输血指征，白细胞总数不等于ANC。${refLink('ctcae')}</p>`;
+ html+='<h3 class="section-title">骨髓抑制：三条血细胞线分开看</h3>'+simpleTable(['常见不良事件评价标准（CTCAE v5.0）','1级','2级','3级','4级'],[
+ ['中性粒细胞绝对计数（ANC，×10⁹/L）','低于正常下限且≥1.5','≥1.0且<1.5','≥0.5且<1.0','<0.5'],
+ ['血小板计数（PLT，×10⁹/L）','低于正常下限且≥75','≥50且<75','≥25且<50','<25'],
+ ['血红蛋白（Hb，g/L）','低于正常下限且≥100','≥80且<100','<80；或需输血干预','危及生命，需紧急干预（不是单一Hb数字）']
+ ])+`<p class="small">正常下限依本院实验室；5级表示死亡。血象分级不能替代贫血病因/症状及输血指征，白细胞总数不等于中性粒细胞绝对计数（ANC）。${refLink('ctcae')}</p>`;
  html+=simpleTable(['发现什么','先怎么做'],[
  ['轻/中度计数下降且无急症','复查趋势、感染/出血、预期谷值及用药；下一周期能否给药需查具体方案的ANC/血小板阈值，不因“才2级”就默认继续。'],
- ['ANC<0.5或预计下降至该范围，合并发热','单次体温≥38.3℃或≥38.0℃持续约1小时，需按发热性粒缺急症及时就医。低血压/寒战/气促即使未达此温度也需立即评估。血培养等不能延误经验性抗感染；抗菌药和给药剂量须按院内FN路径/肾功能选择。'],
- ['没有发热但严重粒缺','评估持续天数、感染风险、既往FN及治疗目标；是否G-CSF治疗/下周期二级预防由方案决定，不能只凭ANC自动开。'],
- ['血小板低、出血或要侵入操作','评估凝血、DIC/TMA、感染、药物/骨髓原因；重度出血需紧急止血/输注评估。多数预防性输注阈值<10×10⁹/L，但发热/手术/活动出血阈值可能更高。'],
- ['贫血','查失血/溶血、网织红细胞、铁蛋白/TSAT、B12/叶酸及肾功能。输血看症状/缺氧/循环及Hb；ESA不是急救补血，也不是根治意图化疗所有贫血者的默认用药。']
+ ['中性粒细胞绝对计数（ANC）<0.5或预计下降至该范围，合并发热','单次体温≥38.3℃或≥38.0℃持续约1小时，需按发热性中性粒细胞减少（FN）急症及时就医。低血压/寒战/气促即使未达此温度也需立即评估。血培养等不能延误经验性抗感染；抗菌药和给药剂量须按院内FN路径/肾功能选择。'],
+ ['没有发热但中性粒细胞严重减少','评估持续天数、感染风险、既往发热性中性粒细胞减少（FN）及治疗目标；是否使用粒细胞集落刺激因子（G-CSF）治疗/下周期二级预防由方案决定，不能只凭中性粒细胞绝对计数（ANC）自动开。'],
+ ['血小板低、出血或要侵入操作','评估凝血、弥散性血管内凝血（DIC）/血栓性微血管病（TMA）、感染、药物/骨髓原因；重度出血需紧急止血/输注评估。多数预防性输注阈值<10×10⁹/L，但发热/手术/活动出血阈值可能更高。'],
+ ['贫血','查失血/溶血、网织红细胞、铁蛋白/转铁蛋白饱和度（TSAT）、B12/叶酸及肾功能。输血看症状/缺氧/循环及血红蛋白（Hb）；促红细胞生成剂（ESA）不是急救补血，也不是根治意图化疗所有贫血者的默认用药。']
  ])+'<p class="small">分层处理概念；来源含乳腺指南PDF166–169、血小板指南PDF33/36/39、贫血指南PDF50–51。具体抗菌药、输血和化疗调整需院内路径。</p>';
- html+='<details class="clinical-details"><summary>已核对的支持用药示例（含剂量、监测、配制缺项）</summary>'+SUPPORT_MEDICINES.map(x=>`<section class="clinical-box"><h3>${clinicalEscape(x.name)}</h3><p><b>用在什么情况：</b>${clinicalEscape(x.use)}</p><p><b>原页用法：</b>${clinicalEscape(x.dose)}</p><p><b>监测/停药：</b>${clinicalEscape(x.monitor)}</p><p><b>配制：</b>${clinicalEscape(x.mix)}</p>${guideSource(x.source)}</section>`).join('')+'</details>';
- html+='<h3 class="section-title">疼痛如何评判</h3>'+clinicalBox('NRS数字评分','患者用0–10分描述此刻或约定时间内疼痛：0无痛，1–3轻度，4–6中度，7–10重度。还要记录最重痛、平均痛、睡眠/活动影响、持续痛与爆发痛、烧灼/电击样神经痛，以及患者可接受目标。不能仅看表情或影像大小代替患者报告。')+simpleTable(['疼痛/情境','治疗框架与观察'],[
- ['1–3分','评估病因；适合时非阿片±辅助药。NSAID前看肾功能、血小板、消化道出血、心血管风险；对乙酰氨基酚需核对肝功能和所有复方药的总量。'],
+ html+='<details class="clinical-details"><summary>已核对的支持用药示例（按原页核对用法和监测）</summary>'+SUPPORT_MEDICINES.map(x=>`<section class="clinical-box"><h3>${clinicalEscape(x.name)}</h3><p><b>用在什么情况：</b>${clinicalEscape(x.use)}</p><p><b>原页用法：</b>${clinicalEscape(x.dose)}</p><p><b>监测/停药：</b>${clinicalEscape(x.monitor)}</p>${x.mix&&!x.mix.includes('待本院')?`<p><b>使用提示：</b>${clinicalEscape(x.mix)}</p>`:''}${guideSource(x.source)}</section>`).join('')+'</details>';
+ for(const topic of SUPPORT_TOPICS) html+='<h3 class="section-title">'+escapeHTML(topic.title)+'</h3>'+simpleTable(['怎么区分','常用药、作用与处理要点'],topic.rows)+teachingReferences(topic.refs);
+ html+='<h3 class="section-title">疼痛如何评判</h3>'+clinicalBox('疼痛数字评分（NRS）','患者用0–10分描述此刻或约定时间内疼痛：0无痛，1–3轻度，4–6中度，7–10重度。还要记录最重痛、平均痛、睡眠/活动影响、持续痛与爆发痛、烧灼/电击样神经痛，以及患者可接受目标。不能仅看表情或影像大小代替患者报告。')+simpleTable(['疼痛/情境','治疗框架与观察'],[
+ ['1–3分','评估病因；适合时非阿片±辅助药。使用非甾体抗炎药（NSAID）前看肾功能、血小板、消化道出血、心血管风险；对乙酰氨基酚需核对肝功能和所有复方药的总量。'],
  ['4–6分','可考虑弱阿片或低剂量强阿片±辅助药；不是必须先失败两种弱阿片。选择取决于既往阿片和器官功能。'],
  ['7–10分或快速加重','及时临床评估，适合时强阿片滴定；先排骨折、脊髓压迫、感染/梗阻等需处理病因，不能只加止痛药。'],
- ['阿片未耐受与已耐受','同一NRS分数不能使用同一起始剂量。需知道药名、剂型、途径、过去24小时总量及已用天数；肾功能不全、虚弱和合并镇静药另评。'],
+ ['阿片未耐受与已耐受','同一疼痛数字评分（NRS）不能使用同一起始剂量。需知道药名、剂型、途径、过去24小时总量及已用天数；肾功能不全、虚弱和合并镇静药另评。'],
  ['持续痛与爆发痛','稳定持续痛可用基础方案；爆发痛通常需相应速释救援并重评诱因。缓释片不得掰碎/研磨，也不用于快速救援。芬太尼贴不是阿片未耐受患者的常规起始或急救用药。'],
  ['每次调整后观察','疼痛/功能改善、清醒程度、呼吸频率与氧合、血压、恶心、排便/尿潴留；过度嗜睡、叫不醒或呼吸变慢应紧急处理。使用阿片时同步考虑便秘预防，先排肠梗阻。']
  ])+'<details class="clinical-details"><summary>原书口服吗啡用法例与适用限制</summary><p>21号癌痛指南PDF107 / 印刷95：即释口服吗啡用于专业滴定，表列起始5–15 mg，每4小时或按需，老年及肝肾功能不全酌情减量。此范围是指南参考，不能仅按疼痛分数选择上限或自动反复给药。必须由临床人员先评估阿片耐受、呼吸/镇静、器官功能、相互作用及随访条件。</p><p>口服片/口服液不应转成静脉注射量；表内注射、缓释与栓剂有不同路径，本工具不做自动等效换算或生成阿片医嘱。无预先评估时不提供配液/泵速。</p></details>';
  html+='<h3 class="section-title">其他常见副反应：先识别，再分级</h3>'+simpleTable(['药物/治疗','要留意什么','何时及时评估'],[
- ['铂类/多数化疗','恶心呕吐、脱水、骨髓抑制；顺铂肾/电解质/听力，奥沙利铂神经毒性。','不能进食饮水、尿量下降、发热、听力突变。高致吐方案通常需多机制预防，具体5-HT3/NK1/地塞米松/奥氮平组合及剂量按方案核查。'],
+ ['铂类/多数化疗','恶心呕吐、脱水、骨髓抑制；顺铂肾/电解质/听力，奥沙利铂神经毒性。','不能进食饮水、尿量下降、发热、听力突变。止吐预防见上方分风险用药。'],
  ['紫杉类/蒽环','神经麻木、过敏；蒽环累积心脏毒性/外渗。','输注气促、低血压、胸痛或局部疼痛肿胀时马上报告并按输注/外渗流程。'],
- ['5-FU/卡培他滨/伊立替康','腹泻、黏膜炎；卡培手足综合征；伊立替康急性胆碱能与迟发腹泻不同。','严重腹泻、血便、发热或腹痛不能仅自行止泻。早期重度毒性需评估药物代谢风险。'],
+ ['氟尿嘧啶（5-FU）/卡培他滨/伊立替康','腹泻、黏膜炎；卡培手足综合征；伊立替康急性胆碱能与迟发腹泻不同。','严重腹泻、血便、发热或腹痛不能仅自行止泻。早期重度毒性需评估药物代谢风险。'],
  ['免疫检查点药','可累及皮肤、肠、肝、肺、甲状腺/垂体/肾上腺、心肌/神经。','胸痛/气促、肌无力/吞咽困难、晕厥、严重腹泻需及时评估。心肌炎等不能按一般“1级继续”套用。一般/器官激素处理见免疫毒性原页条目。'],
- ['抗HER2/ADC','心功能，特定ADC间质性肺病、眼损害或骨髓抑制。','新咳嗽气促、视力变化、心衰症状须按具体药快速评估；不同ADC不能互换剂量。'],
+ ['抗人表皮生长因子受体2（HER2）/抗体偶联药物（ADC）','心功能，特定ADC间质性肺病、眼损害或骨髓抑制。','新咳嗽气促、视力变化、心衰症状须按具体药快速评估；不同ADC不能互换剂量。'],
  ['头颈/食管放疗','口咽炎、吞咽痛、体重下降、误吸和脱水。','不能吞咽或气道症状，及早营养/吞咽/疼痛评估。'],
  ['盆腔放疗/手术','腹泻、泌尿刺激、性/生殖及淋巴水肿问题。','持续血便/血尿、梗阻/瘘症状需专科复查。']
  ])+'<p class="small">副反应由实际治疗和患者因素决定，不是每个癌种固定一种副反应。止吐、止泻、便秘药的完整中国产品剂量/配液仍待逐项核对，缺项不自动补成处方。</p>';
