@@ -1,0 +1,515 @@
+[
+  {
+    "id": "abnormal-pneumothorax",
+    "title": "气胸：胸膜腔出现空气",
+    "region": "胸部",
+    "group": "complication",
+    "kind": "real",
+    "summary": "源图为气胸的胸部CT。读片先沿胸壁追踪肺边缘，寻找胸膜线以及线外不再延续到胸壁的肺纹理；肺内低密度不能直接写成气胸。",
+    "slides": [
+      {
+        "src": "media/abnormal-pneumothorax.jpg",
+        "alt": "气胸：胸膜腔出现空气教学影像，原始CT，仅做适度缩放与 JPEG 转码；病名沿用来源，教学标记为本站附加内容。",
+        "label": "来源已核对 · 真实病例CT",
+        "markers": [
+          {
+            "x": 14,
+            "y": 44,
+            "label": "胸膜腔空气",
+            "detail": "图左外侧无肺血管纹理的低密度区，在肺组织之外。",
+            "rx": 5,
+            "ry": 15
+          },
+          {
+            "x": 25,
+            "y": 39,
+            "label": "脏层胸膜边缘",
+            "detail": "沿贴近肺的弧形边缘观察，内侧肺纹理可见，外侧低密度区无肺纹理。"
+          }
+        ]
+      }
+    ],
+    "features": [
+      "肺窗寻找细弧形脏层胸膜线",
+      "胸膜线外侧低密度、缺乏肺血管纹理",
+      "仰卧位游离气体可聚于前胸；与其他层面连看"
+    ],
+    "differential": [
+      "肺大疱：气体位于肺内，可见气肿或薄壁边界；困难时靠薄层和多平面确认",
+      "皮肤褶皱或伪影：不能只凭一条线诊断",
+      "呼吸循环不稳疑张力性气胸须走急救通道，不等影像判读"
+    ],
+    "question": {
+      "prompt": "哪条征象最能帮助区分气胸与正常充气肺？",
+      "choices": [
+        "低密度区外侧仍有连续肺纹理",
+        "胸膜线外侧没有延续的肺纹理",
+        "骨窗上肋骨密度增高"
+      ],
+      "answer": 1,
+      "why": "胸膜腔空气中没有肺血管；要确认胸膜线的位置和连续层面。"
+    },
+    "source": {
+      "title": "PneumoCT.png",
+      "url": "https://commons.wikimedia.org/wiki/File:PneumoCT.png",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "author": "James Heilman, MD",
+      "annotation": "原始CT，仅做适度缩放与 JPEG 转码；病名沿用来源，教学标记为本站附加内容。"
+    }
+  },
+  {
+    "id": "abnormal-effusion",
+    "title": "胸腔积液：背侧液体与受压肺",
+    "region": "胸部",
+    "group": "abnormal",
+    "kind": "real",
+    "summary": "来源描述为患者右侧胸腔积液（图像左侧），仰卧位液体偏背侧。学习先找胸壁、膈肌和肺边界，再描述积液的位置、量及是否伴压缩；不能靠单张CT确定积液是否恶性。",
+    "slides": [
+      {
+        "src": "media/abnormal-effusion.jpg",
+        "alt": "胸腔积液：背侧液体与受压肺教学影像，源图为轴位软组织窗；患者右侧在图像左侧。为了网页加载做 JPEG 优化。",
+        "label": "来源已核对 · 真实病例CT",
+        "markers": [
+          {
+            "x": 28,
+            "y": 71,
+            "label": "右胸腔积液",
+            "detail": "在仰卧患者的背侧胸膜腔形成较低密度液体带，压缩相邻肺。",
+            "rx": 8,
+            "ry": 6
+          }
+        ]
+      }
+    ],
+    "features": [
+      "仰卧时游离液体常在依赖区",
+      "纵隔窗下液体较空气亮、一般较增强血管暗",
+      "结合肺窗找邻近受压核实，液体密度有重叠"
+    ],
+    "differential": [
+      "肺实变：病变在肺内，部分可见空气支气管征",
+      "胸膜肿块或包裹积液：形态不典型应联系冠状位及增强",
+      "肺底积液与膈下腹水：先沿膈肌判断在上还是在下"
+    ],
+    "question": {
+      "prompt": "为何不能在CT文字描述后直接写“恶性积液”？",
+      "choices": [
+        "因为所有积液都是良性的",
+        "因为CT单层面不能确定病因，需结合病史及必要时胸水评估",
+        "因为积液必须位于图右"
+      ],
+      "answer": 1,
+      "why": "积液可有肿瘤相关、感染、心衰等原因，定性不能单靠液体密度。"
+    },
+    "source": {
+      "title": "Pleural effusion CT axial WTF.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Pleural_effusion_CT_axial_WTF.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "author": "Hellerhoff",
+      "annotation": "源图为轴位软组织窗；患者右侧在图像左侧。为了网页加载做 JPEG 优化。"
+    }
+  },
+  {
+    "id": "abnormal-collapse",
+    "title": "右肺萎陷：液气胸中的受压肺",
+    "region": "胸部",
+    "group": "complication",
+    "kind": "real",
+    "summary": "来源为右侧大量液气胸，伴右肺萎陷。源图 A 标空气，B 标液体；病例空气与既往胸腔引流有关，并非肿瘤病因示范。可学习识别胸膜腔占位与余下压缩肺。",
+    "slides": [
+      {
+        "src": "media/abnormal-collapse.jpg",
+        "alt": "右肺萎陷：液气胸中的受压肺教学影像，源图有作者标记 A、B；保留标注，仅优化 JPEG。",
+        "label": "来源已核对 · 真实病例CT",
+        "markers": [
+          {
+            "x": 18,
+            "y": 38,
+            "label": "A｜胸膜腔空气",
+            "detail": "作者 A 箭头指向胸膜腔气体。",
+            "rx": 3.4,
+            "ry": 5
+          },
+          {
+            "x": 22,
+            "y": 57,
+            "label": "B｜胸膜腔液体",
+            "detail": "液体较亮，位于外侧和背侧，压缩余下右肺。",
+            "rx": 7,
+            "ry": 7
+          }
+        ]
+      }
+    ],
+    "features": [
+      "先找胸膜腔空气和依赖性液体，液气界面可共存",
+      "找残存的肺，不把体积缩小的肺误作胸水",
+      "肿瘤患者肺不张也可能由中央型气道阻塞引起，此图不能证明阻塞"
+    ],
+    "differential": [
+      "气道阻塞性不张：顺着支气管找截断或异物、多层确认",
+      "单纯实变：不以肺容积缩小为唯一标准；结合肺裂、肺门移位"
+    ],
+    "question": {
+      "prompt": "源图 A、B 标签代表什么？",
+      "choices": [
+        "A 肺炎，B 肿块",
+        "A 气体，B 液体",
+        "A 动脉，B 静脉"
+      ],
+      "answer": 1,
+      "why": "同一胸膜腔内可同时有气体和液体，右肺可因受压而萎陷。"
+    },
+    "source": {
+      "title": "Hydro pneumothorax.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Hydro_pneumothorax.jpg",
+      "license": "CC BY-SA 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+      "author": "Drriad",
+      "annotation": "源图有作者标记 A、B；保留标注，仅优化 JPEG。"
+    }
+  },
+  {
+    "id": "abnormal-ggo",
+    "title": "磨玻璃与部分实性肺结节",
+    "region": "胸部",
+    "group": "abnormal",
+    "kind": "real",
+    "summary": "同一来源图展示纯磨玻璃结节与部分实性结节。磨玻璃是密度描述，病灶所经支气管、血管轮廓可辨；实性成分会遮蔽局部正常结构。",
+    "slides": [
+      {
+        "src": "media/abnormal-ggo.jpg",
+        "alt": "图 A：纯磨玻璃结节；图 B：同一患者另一肺叶的部分实性结节；源图两个病灶都有白圈标记。",
+        "label": "来源已核对 · 真实病例CT",
+        "markers": [
+          {
+            "x": 39.5,
+            "y": 28.2,
+            "label": "A｜纯磨玻璃结节",
+            "detail": "肺尖的轻度致密区仍可辨内在肺结构，原图中有白圈。",
+            "rx": 5.1,
+            "ry": 3.2
+          },
+          {
+            "x": 36.6,
+            "y": 69.8,
+            "label": "B｜部分实性结节",
+            "detail": "同一患者的另一结节同时具较致密和磨玻璃成分。",
+            "rx": 5.2,
+            "ry": 3.3
+          }
+        ]
+      }
+    ],
+    "features": [
+      "先用肺窗比较局部密度；是否看得到经过的血管",
+      "区分整个结节和其中实性成分，不把二者直径混用",
+      "需薄层多层次和既往片判断持续性；图例病理不能外推到全部结节"
+    ],
+    "differential": [
+      "感染或局灶出血可形成暂时性磨玻璃影",
+      "薄层失败、运动或部分容积效应可影响实性成分判断",
+      "已经持续的亚实性结节随访结合分型、大小、增长和风险"
+    ],
+    "question": {
+      "prompt": "磨玻璃影的定义与哪项最相符？",
+      "choices": [
+        "密度升高但仍可辨认内部支气管或血管",
+        "病灶密度与气体完全相同",
+        "看到磨玻璃即可诊断肺癌"
+      ],
+      "answer": 0,
+      "why": "磨玻璃描述密度，不是病理名，同样外观可能由多种原因所致。"
+    },
+    "source": {
+      "title": "Evaluation of the solitary pulmonary nodule: size matters, but do not ignore the power of morphology — Figure 2",
+      "url": "https://link.springer.com/article/10.1007/s13244-017-0581-2",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "author": "Annemie Snoeckx、Pieter Reyntiens、Damien Desbuquoit、Maarten J. Spinhoven、Paul E. Van Schil、Jan P. van Meerbeeck、Paul M. Parizel",
+      "annotation": "取自 Snoeckx 等原论文图2（doi:10.1007/s13244-017-0581-2），保留原作者画圈和面板标签，转为 JPEG。"
+    }
+  },
+  {
+    "id": "abnormal-obstruction",
+    "title": "小肠梗阻：沿肠管找到过渡点",
+    "region": "腹盆部",
+    "group": "complication",
+    "kind": "real",
+    "summary": "原始病例是粘连性小肠梗阻，并非肿瘤性梗阻。用于学习相同的征象：上游扩张，过渡点口径骤变，下游减压。肿瘤相关病例还需沿过渡点和腹膜查找病因。",
+    "slides": [
+      {
+        "src": "media/abnormal-obstruction.jpg",
+        "alt": "小肠梗阻：沿肠管找到过渡点教学影像，来源为粘连性病例，保留轴位和冠状位组合；仅缩放、格式优化。",
+        "label": "来源已核对 · 真实病例CT",
+        "markers": [
+          {
+            "x": 18,
+            "y": 15,
+            "label": "近端扩张肠袢",
+            "detail": "左上轴位可见腹前多个扩张的肠袢。过渡点不宜靠这个拼图孤立定位。",
+            "rx": 7,
+            "ry": 6
+          },
+          {
+            "x": 67,
+            "y": 56,
+            "label": "冠状位补充观察",
+            "detail": "右侧冠状位拼图显示成组、明显扩张的液体充盈小肠袢。",
+            "rx": 5,
+            "ry": 8
+          }
+        ]
+      }
+    ],
+    "features": [
+      "先看小肠是否扩张，再沿肠袢追至口径突然改变处",
+      "过渡点下游肠袢较空瘪",
+      "持续重痛、肠壁强化异常、闭袢或腹膜刺激征应紧急评估缺血/穿孔"
+    ],
+    "differential": [
+      "麻痹性肠梗阻可见弥漫性扩张而缺少单一过渡点",
+      "腹膜转移可伴多点梗阻；未见肿块不能排除",
+      "中间某一袢较细不等于定位，须前后连层确认"
+    ],
+    "question": {
+      "prompt": "哪种读片顺序更利于定位机械性梗阻？",
+      "choices": [
+        "先从肝脏数结节",
+        "扩张肠袢 → 口径骤变 → 空瘪下游",
+        "看到任意气液平就确定病因"
+      ],
+      "answer": 1,
+      "why": "结构性过渡点比单纯扩张或气液平更能帮助定位，也需确认是否闭袢或多点。"
+    },
+    "source": {
+      "title": "Bridenileus mit Hungerdarm 75M - CT axial und coronar KM pv - 001.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Bridenileus_mit_Hungerdarm_75M_-_CT_axial_und_coronar_KM_pv_-_001.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "author": "Hellerhoff",
+      "annotation": "来源为粘连性病例，保留轴位和冠状位组合；仅缩放、格式优化。"
+    }
+  },
+  {
+    "id": "abnormal-ascites",
+    "title": "腹水：肝周与腹膜腔游离液体",
+    "region": "腹盆部",
+    "group": "abnormal",
+    "kind": "real",
+    "summary": "原图为肝硬化伴腹水，并非恶性腹水。先识别腹膜腔游离液体及其沿肝缘、腹膜反折或肠袢间的分布；CT 表现本身不能区分全部病因。",
+    "slides": [
+      {
+        "src": "media/abnormal-ascites.jpg",
+        "alt": "腹水：肝周与腹膜腔游离液体教学影像，源病例为肝硬化伴腹水；图中无原作者标注；仅轻度转码，教学标记为本站附加内容。",
+        "label": "来源已核对 · 真实病例CT",
+        "markers": [
+          {
+            "x": 8,
+            "y": 53,
+            "label": "肝周腹水",
+            "detail": "图左外侧肝旁低密度带位于肝轮廓与腹壁之间。本病例为肝硬化，不以液体位置判定病因。",
+            "rx": 2.4,
+            "ry": 11
+          }
+        ]
+      }
+    ],
+    "features": [
+      "先沿肝缘和腹壁内面找低密度液体带",
+      "再检查结肠旁沟、盆腔及肠袢间",
+      "密度与出血或高蛋白液可重叠，必要时结合时相、抽液及临床"
+    ],
+    "differential": [
+      "液体在膈上提示胸腔，沿膈肌辨识所在腔隙",
+      "肝或肾囊肿在脏器内，有边界而不沿腹膜间隙蔓延",
+      "腹膜结节加腹水提高种植可能性，不等同病理证实"
+    ],
+    "question": {
+      "prompt": "单见肝周液体，哪项说法最恰当？",
+      "choices": [
+        "可能为游离腹水，需判断位置并进一步寻找病因",
+        "可直接判定为腹膜转移",
+        "一定是肝囊肿"
+      ],
+      "answer": 0,
+      "why": "腹水可源于肝硬化、恶性过程、感染或其他病因；本图对应肝硬化。"
+    },
+    "source": {
+      "title": "CirrhosisWithAscites.png",
+      "url": "https://commons.wikimedia.org/wiki/File:CirrhosisWithAscites.png",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "author": "James Heilman, MD",
+      "annotation": "源病例为肝硬化伴腹水；图中无原作者标注；仅轻度转码，教学标记为本站附加内容。"
+    }
+  },
+  {
+    "id": "abnormal-hepatic-mets",
+    "title": "肝转移：结直肠癌多灶分布",
+    "region": "腹盆部",
+    "group": "abnormal",
+    "kind": "real",
+    "summary": "源病例为结直肠癌肝、脾转移。重点是多发实质灶的识别与定位，不用脾灶存在为肝转移定性，也不把所有低密度肝病灶都认作转移。",
+    "slides": [
+      {
+        "src": "media/abnormal-hepatic-mets.jpg",
+        "alt": "肝转移：结直肠癌多灶分布教学影像，源病例为结直肠癌肝脾转移；保留多平面组合，仅缩放、格式优化。",
+        "label": "来源已核对 · 真实病例CT",
+        "markers": [
+          {
+            "x": 57,
+            "y": 28,
+            "label": "肝实质低强化灶",
+            "detail": "右侧冠状位拼图中，在肝实质内有一个边界可辨的低强化转移灶。",
+            "rx": 2.8,
+            "ry": 5.4
+          },
+          {
+            "x": 88.8,
+            "y": 18.2,
+            "label": "源病例伴脾灶",
+            "detail": "右侧冠状位图像右上方也见脾转移灶；并非结直肠癌肝转移必须具备的征象。",
+            "rx": 3.5,
+            "ry": 8
+          }
+        ]
+      }
+    ],
+    "features": [
+      "按肝段记录数量、最大病灶和主要血管关系",
+      "结直肠癌肝转移常在门静脉期较肝实质低强化，可有周缘强化",
+      "参照原发病、旧片、增强时相，必要时用肝MRI补充"
+    ],
+    "differential": [
+      "单纯肝囊肿：典型接近水密度、无内部强化",
+      "肝脓肿也可周边强化，结合发热和临床",
+      "高血供肿瘤的转移强化方式可不同，不能只记低密度"
+    ],
+    "question": {
+      "prompt": "肝内多发新发低强化灶，下一步最重要哪项？",
+      "choices": [
+        "按形态、时相、原发和既往影像综合判断，必要时进一步评估",
+        "只记低密度，不比较旧片",
+        "看见低密度直接确诊为良性囊肿"
+      ],
+      "answer": 0,
+      "why": "同时考虑原发背景、多个增强时相及旧片，可降低把其他病灶当转移的误判。"
+    },
+    "source": {
+      "title": "Milz- und Lebermetastasen bei kolorektalem Karzinom - CT axial und coronar - 001.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Milz-_und_Lebermetastasen_bei_kolorektalem_Karzinom_-_CT_axial_und_coronar_-_001.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "author": "Hellerhoff",
+      "annotation": "源病例为结直肠癌肝脾转移；保留多平面组合，仅缩放、格式优化。"
+    }
+  },
+  {
+    "id": "abnormal-bone-mets",
+    "title": "颅骨溶骨性转移：骨窗看皮质",
+    "region": "头颈部",
+    "group": "abnormal",
+    "kind": "real",
+    "summary": "源病例为乳腺癌颅盖骨溶骨性转移。学习对比左右骨质，沿颅骨内外板追踪破坏。颅盖骨转移不同于脑实质转移，这张骨窗不用于排除脑实质病灶。",
+    "slides": [
+      {
+        "src": "media/abnormal-bone-mets.jpg",
+        "alt": "颅骨溶骨性转移：骨窗看皮质教学影像，原图为乳腺癌溶骨性颅盖骨转移的轴位骨窗；仅格式优化。",
+        "label": "来源已核对 · 真实病例CT",
+        "markers": [
+          {
+            "x": 31,
+            "y": 11.5,
+            "label": "颅骨溶骨灶",
+            "detail": "图上方的圆形低密度骨质破坏位于颅盖骨，骨窗更容易看清。",
+            "rx": 4.6,
+            "ry": 3.4
+          }
+        ]
+      }
+    ],
+    "features": [
+      "骨窗比软组织窗更适合显示骨皮质",
+      "溶骨表型：骨质缺失，可累及骨皮质；转移也可为成骨或混合",
+      "新发疼痛合并承重困难或脊髓压迫信号须尽快就医"
+    ],
+    "differential": [
+      "血管通道或蛛网膜颗粒可见局灶低密度，需观察边缘与连续层面",
+      "其他溶骨肿瘤或感染可类似，结合原发和全身检查"
+    ],
+    "question": {
+      "prompt": "颅盖骨骨窗看见溶骨灶，可以排除脑转移吗？",
+      "choices": [
+        "可以",
+        "不能，骨窗重点看骨，脑转移需针对性检查",
+        "只要没有头痛就可以"
+      ],
+      "answer": 1,
+      "why": "不同靶组织需要不同窗位、层面和检查方法；脑实质常需增强MRI等。"
+    },
+    "source": {
+      "title": "Knochenmetastase Mamma-Ca Kalotte CT KFax 02.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Knochenmetastase_Mamma-Ca_Kalotte_CT_KFax_02.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "author": "Hellerhoff",
+      "annotation": "原图为乳腺癌溶骨性颅盖骨转移的轴位骨窗；仅格式优化。"
+    }
+  },
+  {
+    "id": "abnormal-embolism",
+    "title": "肺动脉栓塞：对比剂柱中的充盈缺损",
+    "region": "胸部",
+    "group": "complication",
+    "kind": "real",
+    "summary": "原图为肺动脉中央骑跨型栓塞。先认清造影增强的肺动脉，再沿分叉从主干追到左右支，寻找被对比剂包绕或使管腔减少的低密度缺损。",
+    "slides": [
+      {
+        "src": "media/abnormal-embolism.jpg",
+        "alt": "肺动脉栓塞：对比剂柱中的充盈缺损教学影像，源图为真实病例公开轴位CT系列第13张；仅 JPEG 优化。",
+        "label": "来源已核对 · 真实病例CT",
+        "markers": [
+          {
+            "x": 54.5,
+            "y": 53.2,
+            "label": "中央低密度充盈缺损",
+            "detail": "在增强的肺动脉主分叉邻近观察较暗的腔内栓子；须跨连续切面及多平面确认。",
+            "rx": 3.8,
+            "ry": 3.8
+          }
+        ]
+      }
+    ],
+    "features": [
+      "这类判断依赖肺动脉CT血管成像（CTPA）和足够对比增强",
+      "缺损应在血管腔内多层重现；单层伪影不诊断栓塞",
+      "肿瘤患者突然气促、胸痛、晕厥或氧合下降，先走急诊流程"
+    ],
+    "differential": [
+      "造影时相不佳、运动、对比剂混合可造成假缺损",
+      "肺动脉邻近淋巴结不是腔内血栓；看管壁边界",
+      "骑跨是解剖位置，不单凭该形态判断血流动力学危险度"
+    ],
+    "question": {
+      "prompt": "疑肺栓塞，常规非增强CT一张阴性可以排除吗？",
+      "choices": [
+        "不能；结合临床概率，按规范选择检查",
+        "可以，只要没有胸水",
+        "可以，只要有肿瘤病史"
+      ],
+      "answer": 0,
+      "why": "常规平扫不用于可靠排除肺动脉栓塞；有紧急症状需规范评估。"
+    },
+    "source": {
+      "title": "Reitender Thrombus bei Lungenembolie - CT - axial - 013.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Reitender_Thrombus_bei_Lungenembolie_-_CT_-_axial_-_013.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "author": "Hellerhoff",
+      "annotation": "源图为真实病例公开轴位CT系列第13张；仅 JPEG 优化。"
+    }
+  }
+]
