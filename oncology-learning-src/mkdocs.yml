@@ -1,0 +1,118 @@
+site_name: 中医肿瘤专硕｜西医肿瘤零基础学习库
+site_description: 面向中医背景肿瘤方向研究生的中文肿瘤学与查房学习笔记
+site_url: !ENV [SITE_URL, 'http://127.0.0.1:8000/']
+strict: true
+theme:
+  name: material
+  language: zh
+  font: false
+  favicon: assets/mark.svg
+  logo: assets/mark.svg
+  palette:
+    scheme: default
+    primary: custom
+    accent: custom
+  features:
+    - navigation.sections
+    - navigation.path
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+plugins:
+  - search:
+      jieba_dict_user: search_terms.txt
+      lang:
+        - zh
+        - en
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      toc_depth: 3
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tasklist:
+      custom_checkbox: true
+extra_css:
+  - assets/site.css
+extra:
+  generator: false
+nav:
+  - 首页: index.md
+  - 肿瘤西医基础:
+      - 病理基础: basics/病理基础.md
+      - 免疫组化解读: basics/免疫组化解读.md
+      - 影像基础: basics/影像基础.md
+      - 检验基础: basics/检验基础.md
+      - 肿瘤名词缩写词典: basics/肿瘤名词缩写词典.md
+  - 肿瘤治疗总论:
+      - 三大治疗总纲: treatment/三大治疗总纲.md
+      - 化疗专题: treatment/化疗专题.md
+      - 靶向治疗专题: treatment/靶向治疗专题.md
+      - 免疫治疗专题: treatment/免疫治疗专题.md
+      - 姑息与支持治疗: treatment/姑息与支持治疗.md
+  - 分癌种临床指南笔记:
+      - 肺癌:
+          - 肺腺癌: cancers/肺腺癌.md
+          - 肺鳞癌: cancers/肺鳞癌.md
+          - 小细胞肺癌: cancers/小细胞肺癌.md
+      - 乳腺癌:
+          - Luminal 型: cancers/Luminal型乳腺癌.md
+          - HER2 阳性型: cancers/HER2阳性乳腺癌.md
+          - 三阴性乳腺癌: cancers/三阴性乳腺癌.md
+      - 胃癌: cancers/胃癌.md
+      - 食管癌: cancers/食管癌.md
+      - 结直肠癌: cancers/结直肠癌.md
+      - 原发性肝癌: cancers/原发性肝癌.md
+      - 胰腺癌: cancers/胰腺癌.md
+      - 甲状腺癌: cancers/甲状腺癌.md
+      - 卵巢癌: cancers/卵巢癌.md
+      - 宫颈癌: cancers/宫颈癌.md
+      - 前列腺癌: cancers/前列腺癌.md
+      - 转移瘤综合处理要点: cancers/转移瘤综合处理要点.md
+  - 中医肿瘤专区:
+      - 中医肿瘤核心理论: tcm/中医肿瘤核心理论.md
+      - 分癌种中医辨证体系: tcm/分癌种中医辨证体系.md
+      - 肿瘤对症方药库: tcm/肿瘤对症方药库.md
+      - 肿瘤医案归档库: tcm/肿瘤医案归档库.md
+      - 肿瘤常用中药专题: tcm/肿瘤常用中药专题.md
+  - 临床速记 & 考点对比库:
+      - 肿瘤转移特点对比表: quick/肿瘤转移特点对比表.md
+      - 腺癌 vs 鳞癌对比: quick/腺癌 vs 鳞癌对比.md
+      - 化疗方案速记口诀表: quick/化疗方案速记口诀表.md
+      - 靶向、ADC药物一句话速记: quick/靶向、ADC药物一句话速记.md
+      - 免疫不良反应识别速记: quick/免疫不良反应识别速记.md
+      - 肿瘤标志物速查表: quick/肿瘤标志物速查表.md
+      - TNM分期精简背诵版: quick/TNM分期精简背诵版.md
+      - 新辅助、辅助治疗概念辨析: quick/新辅助、辅助治疗概念辨析.md
+      - 西医肿瘤考试易混坑点汇总: quick/西医肿瘤考试易混坑点汇总.md
+  - 临床工具页:
+      - CTCAE 常用不良反应分级精简查询: tools/CTCAE常用不良反应分级精简查询.md
+      - 化疗止吐风险分层查询: tools/化疗止吐风险分层查询.md
+      - TNM分期快速检索表: tools/TNM分期快速检索表.md
+      - 肿瘤常用药物禁忌、注意事项速查: tools/肿瘤常用药物禁忌、注意事项速查.md
+      - 检验指标异常临床意义快速查阅: tools/检验指标异常临床意义快速查阅.md
+      - 肿瘤临床危急事件处理思路: tools/肿瘤临床危急事件处理思路.md
+  - 病历模板库:
+      - 肿瘤首次病程记录模板: record-templates/肿瘤首次病程记录模板.md
+      - 化疗前病程记录模板: record-templates/化疗前病程记录模板.md
+      - 靶向/免疫治疗病程记录模板: record-templates/靶向与免疫治疗病程记录模板.md
+      - 不良反应病程记录模板: record-templates/不良反应病程记录模板.md
+      - 中医四诊、辨证分析、方药书写模板: record-templates/中医四诊、辨证分析、方药书写模板.md
+      - 入院记录、出院记录模板: record-templates/入院记录、出院记录模板.md
+      - MDT 病例讨论记录模板: record-templates/MDT 病例讨论记录模板.md
+  - 学习日志 & 疑问本:
+      - 每日学习查房日志: logs/每日学习查房日志.md
+      - 易错题、混淆知识点积累: logs/易错题、混淆知识点积累.md
+      - 少见特殊病例笔记: logs/少见特殊病例笔记.md
+      - 待学习计划清单: logs/待学习计划清单.md
+  - 资源中心 & 免责声明:
+      - 学习资源链接: resources/学习资源链接.md
+      - 免责声明: resources/免责声明.md
