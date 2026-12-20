@@ -12,13 +12,15 @@ function parseDose(f){
  return a.map(x=>({...x,name:canon(x.raw)})).filter(x=>x.name&&x.name.length<18);
 }
 function createCatalog(data){
- const entries=data.map(f=>({...f,drugs:parseDose(f)}));const names=[...new Set(entries.map(f=>f.name))].sort((a,b)=>b.length-a.length||a.localeCompare(b,"zh"));const lex=new Map();
+ const cleanName=n=>String(n||"").replace(/[（(][^）)]*[）)]$/,"").trim();
+ const entries=data.map(f=>({...f,sourceName:f.name,name:cleanName(f.name),drugs:parseDose(f)}));const names=[...new Set(entries.map(f=>f.name))].sort((a,b)=>b.length-a.length||a.localeCompare(b,"zh"));const lex=new Map();
  entries.forEach(f=>f.drugs.forEach(d=>{lex.set(norm(d.raw),d.name);lex.set(norm(d.name),d.name)}));for(const [a,b] of Object.entries(alias)){if([...lex.values()].includes(b)){lex.set(norm(a),b);lex.set(norm(b),b)}}
  const freqs={};entries.forEach(f=>[...new Set(f.drugs.map(d=>d.name))].forEach(n=>freqs[n]=(freqs[n]||0)+1));
  const weight=n=>1+Math.log((entries.length+1)/((freqs[n]||0)+1));
  const drugPattern=new RegExp("("+[...lex.keys()].sort((a,b)=>b.length-a.length).map(escRE).join("|")+")\\s*(?:[（(][^()（）\\n]{0,14}[）)]\\s*)?[:：x×*]?\\s*(\\d+(?:\\.\\d+)?)\\s*(g|G|克|枚|片|条|个|ml|mL)?","gu");
- const formulaPattern=new RegExp(names.map(escRE).join("|"),"gu");
- return {entries,names,lex,weight,drugPattern,formulaPattern};
+ const nameLex=new Map();for(const f of entries){nameLex.set(norm(f.sourceName),f.name);nameLex.set(norm(f.name),f.name);const aliasName=f.sourceName.match(/[（(]([^）)]+)[）)]$/)?.[1];if(aliasName&&/^[\p{Script=Han}]{2,12}(?:汤|散|丸|饮|丹|煎)$/u.test(aliasName))nameLex.set(norm(aliasName),f.name)}
+ const formulaPattern=new RegExp([...nameLex.keys()].sort((a,b)=>b.length-a.length).map(escRE).join("|"),"gu");
+ return {entries,names,lex,weight,drugPattern,formulaPattern,nameLex};
 }
 const datesrc="(?:19|20)\\d{2}(?:年|[-./])\\s*\\d{1,2}(?:(?:月|[-./])\\s*\\d{1,2}日?)?月?";
 function normalizeDate(s){const m=String(s||"").match(/((?:19|20)\d{2})(?:年|[-./])\s*(\d{1,2})(?:(?:月|[-./])\s*(\d{1,2}))?/);if(!m)return "";let y=+m[1],mo=+m[2],d=m[3]?+m[3]:null;if(mo<1||mo>12||d!==null&&(d<1||d>new Date(y,mo,0).getDate()))return "";return y+"-"+String(mo).padStart(2,"0")+(d!==null?"-"+String(d).padStart(2,"0"):"")}
@@ -53,7 +55,7 @@ function extractHerbs(raw,catalog){
  }
  return map;
 }
-function namesIn(text,catalog){catalog.formulaPattern.lastIndex=0;return [...new Set([...norm(text).matchAll(catalog.formulaPattern)].map(m=>m[0]))]}
+function namesIn(text,catalog){catalog.formulaPattern.lastIndex=0;return [...new Set([...norm(text).matchAll(catalog.formulaPattern)].map(m=>catalog.nameLex.get(m[0])||m[0]))]}
 function decompose(raw,catalog){
  const text=norm(raw);const observed=extractHerbs(text,catalog);
  const namedMain=namesIn(capture(text,"处方主方|主方"),catalog);const namedAdd=[...new Set([...text.matchAll(/(?:加用方剂|加方方剂|加方|合方)\s*[:：]?[^\S\n]*([^\n]+)/g)].flatMap(m=>namesIn(m[1].split(/(?:用法|医师|主方|处方日期)\s*[:：]/)[0],catalog)))];
