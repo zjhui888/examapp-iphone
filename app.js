@@ -98,7 +98,18 @@ function saveExam(){if(exam)store.set(STORAGE,exam);}
 function answeredCount(){return exam.answers.reduce((n,a)=>n+(a.length?1:0),0);}
 function equal(a,b){if(!a || !b || a.length!==b.length)return false;const s=new Set(a);return b.every(x=>s.has(x));}
 function isCorrect(i){return equal(exam.answers[i],exam.questions[i].answer);}
-function showView(id){['setupView','examView','resultView'].forEach(view=>$(view).classList.toggle('hidden',view!==id));}
+function renderWatermark(visible){
+ const layer=$('examWatermark');
+ layer.classList.toggle('hidden',!visible || !exam);
+ if(!visible || !exam){layer.style.removeProperty('--watermark-image');return;}
+ const suffix=String(exam.phone||'').replace(/\D/g,'').slice(-4);
+ const label=`${exam.name} ${suffix}`;
+ // Escape candidate data before embedding it in SVG; never include the full phone number.
+ const fontSize=Math.min(20,146/Math.max(1,Array.from(label).reduce((n,c)=>n+(/[\x00-\x7f]/.test(c)?0.56:1),0)));
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="180" height="130" viewBox="0 0 180 130"><text x="90" y="65" text-anchor="middle" dominant-baseline="middle" transform="rotate(-20 90 65)" fill="#777385" fill-opacity="0.13" font-family="sans-serif" font-size="${fontSize}">${clean(label)}</text></svg>`;
+ layer.style.setProperty('--watermark-image',`url("data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g,'%27')}")`);
+}
+function showView(id){['setupView','examView','resultView'].forEach(view=>$(view).classList.toggle('hidden',view!==id));renderWatermark(id!=='setupView');}
 function showToast(message){const node=$('toast');node.textContent=message;node.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.add('hidden'),2100);}
 function revealOverlay(id){$(id).classList.remove('hidden');}
 function hideOverlay(id){$(id).classList.add('hidden');}

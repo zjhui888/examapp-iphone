@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" href="assets/icon-192.png" />
   <link rel="apple-touch-icon" href="assets/icon-180.png" sizes="180x180" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20261221-watermark" />
   <title>中西医结合出科考核</title>
 </head>
 <body>
@@ -193,9 +193,10 @@
     <div class="overlay hidden" id="reviewOverlay" role="dialog" aria-modal="true" aria-label="试题解析">
       <div class="review-sheet"><div class="sheet-head"><strong>试题解析</strong><button data-close="reviewOverlay">×</button></div><div class="review-filter"><button class="filter-selected" data-filter="all">全部试题</button><button data-filter="wrong">错题/未答</button><button data-filter="marked">标记题</button></div><div id="reviewContent" class="review-content"></div></div>
     </div>
+    <div class="exam-watermark hidden" id="examWatermark" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="toast hidden" id="toast" role="status"></div>
   </div>
   <script src="questions.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=20261221-watermark"></script>
 </body>
 </html>

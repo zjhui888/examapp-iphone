@@ -1,9 +1,9 @@
 /* PWA offline cache. No analytics or background user-data sync. */
 const CACHE_PREFIX = 'tcm-department-exam-';
-const CACHE_NAME = CACHE_PREFIX + 'v2026-12-13-pwa2';
+const CACHE_NAME = CACHE_PREFIX + 'v2026-12-21-watermark';
 const BASE = self.registration.scope;
 const APP_FILES = [
-  './','./index.html','./style.css','./app.js','./questions.js','./manifest.webmanifest',
+  './','./index.html','./style.css?v=20261221-watermark','./app.js?v=20261221-watermark','./questions.js','./manifest.webmanifest',
   './assets/icon-180.png','./assets/icon-192.png','./assets/icon-512.png',
   './assets/icon-maskable-512.png',
   './assets/submit.png','./assets/refresh.png','./assets/card.png',
