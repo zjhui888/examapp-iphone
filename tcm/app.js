@@ -228,7 +228,7 @@
   function shennongDetail(name){
     const v=S?.herbs?.[name];if(!v){topbar('未找到本草条目','shennong');$('main').innerHTML='<div class="empty">该药物尚未进入结构化索引，后续核对原 PDF 后补录。</div>';return;}
     topbar(name,'shennong',true);
-    const pages=(v.pages||[]).map(n=>'PDF第'+(n+2)+'页（书内页码'+n+'）').join('、')||'页码待核';
+    const pages=(v.pages||[]).map(n=>'PDF第'+(n+3)+'页（书内页码'+n+'）').join('、')||'页码待核';
     const related=H.get(v.mapped||name)?.records||[];
     $('main').innerHTML='<div class="detail-hero"><div class="eyebrow">倪注《神农本草经》· 讲义索引</div><h2>'+esc(name)+'</h2><p>'+esc(v.title||'')+'</p></div>'+
       block('讲义精要',p(v.summary||'该条讲义摘要尚待逐页校录。'))+
