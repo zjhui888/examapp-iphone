@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const enc = encodeURIComponent;
-  const R = window.TCM_REFERENCE, L = window.TCM_LEARNING, X = window.TCM_EXTRA, S = window.TCM_SHENNONG;
+  const R = window.TCM_REFERENCE, L = window.TCM_LEARNING, X = window.TCM_EXTRA, S = window.TCM_SHENNONG, ST = window.TCM_SHENNONG_THEORY;
   if (!R || !L || !X || !window.TCM_DATA?.length) {
     $('main').innerHTML = '<div class="empty loading-error">部分学习资料未加载，请刷新页面重试。</div>'; return;
   }
@@ -221,11 +221,13 @@
     topbar('倪注本草经','shennong');
     const entries=Object.entries(S?.herbs||{}).filter(([k,v])=>k!=='meta'&&v&&typeof v==='object');
     const meta=S?.meta||{};
-    $('main').innerHTML='<h2 class="browse-heading">倪注《神农本草经》研习索引</h2><p class="list-note">按上传讲义整理药名、对应原书页码与精简学习提示。当前为既有结构化索引，尚不能视为全书逐条校录；未收录条目将继续核对补齐。</p><div class="search-box">'+icon('search')+'<input type="search" id="shenSearch" placeholder="搜索药名、古名或讲义关键词" autocomplete="off"></div><div class="list-note">讲义版本：'+esc(meta.edition||'版本待核')+' · 当前索引 '+entries.length+' 条药名记录 · 去重药名 '+(meta.distinct||'待核')+' 条</div><div id="shenResults" class="results-list"></div>'+footer();
+    $('main').innerHTML='<h2 class="browse-heading">倪注《神农本草经》研习索引</h2>
+      '<a class="row" href="'+route('shennong','theory')+'"><div class="row-body"><div class="row-top"><h3>药性总义 · 十个核心专题</h3>'+badge('新增课程')+'</div><p>五味五色、气味厚薄、升降浮沉、五脏补泻、六淫、五行与配伍。</p><div class="doctor">讲义书内页码2—3 · 原创精简讲解</div></div>'+icon('chevron','chevron')+'</a>'+<p class="list-note">按上传讲义整理药名、对应原书页码与精简学习提示。当前为既有结构化索引，尚不能视为全书逐条校录；未收录条目将继续核对补齐。</p><div class="search-box">'+icon('search')+'<input type="search" id="shenSearch" placeholder="搜索药名、古名或讲义关键词" autocomplete="off"></div><div class="list-note">讲义版本：'+esc(meta.edition||'版本待核')+' · 当前索引 '+entries.length+' 条药名记录 · 去重药名 '+(meta.distinct||'待核')+' 条</div><div id="shenResults" class="results-list"></div>'+footer();
     const render=()=>{const q=($('shenSearch')?.value||'').trim().toLowerCase();const found=entries.filter(([name,v])=>(name+' '+(v.title||'')+' '+(v.summary||'')+' '+(v.note||'')).toLowerCase().includes(q));$('shenResults').innerHTML=found.map(([name,v])=>'<a class="row" href="'+route('shennong',name)+'"><div class="herb-monogram">'+esc(name.slice(0,1))+'<small>本经</small></div><div class="row-body"><div class="row-top"><h3>'+esc(name)+'</h3>'+badge(v.title||'讲义条目')+'</div><p>'+esc(v.summary||'讲义内容待逐页核对。')+'</p><div class="doctor">PDF原书页码：'+(v.pages||[]).join('、')+'</div></div>'+icon('chevron','chevron')+'</a>').join('')||'<div class="empty">没有找到匹配药物</div>';};
     $('shenSearch').addEventListener('input',render);render();
   }
   function shennongDetail(name){
+    if(name==='theory'){shennongTheoryDetail();return;}
     const v=S?.herbs?.[name];if(!v){topbar('未找到本草条目','shennong');$('main').innerHTML='<div class="empty">该药物尚未进入结构化索引，后续核对原 PDF 后补录。</div>';return;}
     topbar(name,'shennong',true);
     const pages=(v.pages||[]).map(n=>'PDF第'+(n+3)+'页（书内页码'+n+'）').join('、')||'页码待核';
@@ -237,6 +239,16 @@
       block('现有方剂库中的关联记录',related.length?related.slice(0,12).map(r=>'<a class="row" href="'+route('formula',String(r.f.id))+'"><div class="row-body"><h3>'+esc(r.f.title)+'</h3><p>方剂原录药味：'+esc(r.raw)+'</p></div>'+icon('chevron','chevron')+'</a>').join(''):p('现有183条方剂记录中暂未匹配到同名药味。此处只展示本站方剂库记录，不冒充 PDF 原讲义案例。'))+
       block('学习与安全提示',p('本页为讲义内容的索引性精简整理，不替代原文。古代药名、现代药典品种及炮制规格可能不同；涉及毒性药物、禁忌和剂量，须另行核对现行药典及法规。'))+
       '<div class="quick-links"><a href="'+route('shennong')+'">返回本草经索引</a><a href="'+route('herb',v.mapped||name)+'">查看现代中药索引</a></div>'+footer();
+  }
+
+  function shennongTheoryDetail(){
+    const data=ST?.items||[];
+    topbar('药性总义','shennong');
+    $('main').innerHTML='<div class="detail-hero"><div class="eyebrow">倪注《神农本草经》· 基础理论</div><h2>药性总义</h2><p>从药味、药色、气味厚薄到脏腑补泻与配伍关系，建立阅读单味药和分析方剂的共同框架。</p></div>'+
+      block('资料说明',p('本节在讲义中注明参考清·汪讱庵《本草备要》。以下为根据讲义内容重新组织的学习性摘要，不是原文逐字转录。原书定位：PDF第7—8页，书内页码2—3。'))+
+      data.map(x=>block(x.title,p(x.core)+'<p><strong>记忆提要：</strong>'+esc(x.memory)+'</p><p><strong>讲义思路举例：</strong>'+esc(x.example)+'</p><p><strong>辨读提醒：</strong>'+esc(x.caution)+'</p><p class="doctor">来源定位：'+esc(x.source)+' · '+esc(ST.meta.source)+'</p>')).join('')+
+      block('学习顺序建议',p('先记五味与五脏、五色与经脉，再理解气味厚薄和升降浮沉；随后学习五脏补泻、六淫配味、母子补泻，最后用药物配伍关系回看具体方剂。'))+
+      '<div class="quick-links"><a href="'+route('shennong')+'">返回本草经索引</a><a href="'+route('formula')+'">用方剂检验配伍理解</a></div>'+footer();
   }
 
   function navigate(){
