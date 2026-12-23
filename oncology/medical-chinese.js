@@ -41,7 +41,7 @@ function translateMedicalDOM(root=document.body){
  while((node=walker.nextNode())){
   const parent=node.parentElement;if(!parent||parent.closest('script,style,textarea,input,code,pre,[data-no-translate]'))continue;
   const value=node.nodeValue;if(!value||translatedText.get(node)===value||/^https?:\/\//.test(value.trim()))continue;
-  const cancer=parent.closest('[data-med-cancer]')?.dataset.medCancer||((typeof view!=='undefined'&&view!=='lookup'&&view!=='supporthub'&&typeof current!=='undefined')?current.id:'');
+  const cancer=parent.closest('[data-med-cancer]')?.dataset.medCancer||((typeof view!=='undefined'&&view!=='lookup'&&view!=='supporthub'&&view!=='clinicalhub'&&typeof current!=='undefined')?current.id:'');
   const next=expandMedicalString(value,cancer);translatedText.set(node,next);if(next!==value)node.nodeValue=next;
  }
 }

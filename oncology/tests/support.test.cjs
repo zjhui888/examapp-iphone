@@ -22,5 +22,5 @@ test('Day frequency translated',`expandMedicalString('q21d').includes('每21天�
 test('Drug search does not depend on display translation',`searchDrugIndex('T-DXd')[0].name==='德曲妥珠单抗'&&searchDrugIndex('托泊替康').length>0`);
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),app=fs.readFileSync(path.join(root,'app.js'),'utf8'),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
 assert(!html.includes('id="tab-support"'));assert(!app.includes('support:renderSupport'));assert(!fs.readFileSync(path.join(root,'clinical-ui.js'),'utf8').includes('function renderSupport('));
-for(const n of ['protocol-extensions','source-doses','source-index','dose-catalog','support-hub','medical-chinese'])assert(html.includes(n+'.js?v=20261221-3')&&sw.includes(n+'.js?v=20261221-3'));
+for(const n of ['protocol-extensions','source-doses','source-index','dose-catalog','support-hub','medical-chinese'])assert(html.includes(n+'.js?v=20261223-1')&&sw.includes(n+'.js?v=20261223-1'));
 console.log(`${count} support and dose checks passed; global entry and offline assets verified.`);

@@ -1,5 +1,5 @@
 /* Structured reference draft. No record is certified against the full CSCO 2026 text. */
-const UPDATED='2026-12-18';
+const UPDATED='2026-12-23';
 const STUDIES={
 fl:{name:'FLAURA',year:'2018 / 2020',population:'未经系统治疗的晚期 NSCLC；EGFR 19del / L858R；556例',regimen:'奥希替尼单药',os:'38.6 个月',pfs:'18.9 个月',detail:'PFS：2018主分析，HR 0.46，95%CI 0.37–0.57；OS：2020末次分析，HR 0.80，95.05%CI 0.64–1.00。两个终点来自同一试验的不同分析，不混称同一次截点。',follow:'OS论文：3年时报告持续治疗比例；摘要未给统一中位随访时间。',links:[['PFS原始论文','https://pubmed.ncbi.nlm.nih.gov/29151359/'],['OS末次分析','https://pubmed.ncbi.nlm.nih.gov/31751012/']]},
 cleo:{name:'CLEOPATRA',year:'2015',population:'HER2阳性转移性乳腺癌；转移阶段未接受化疗/抗HER2治疗',regimen:'帕妥珠单抗＋曲妥珠单抗＋多西他赛',os:'56.5 个月',pfs:'摘要未给绝对值',detail:'OS HR 0.68（95%CI 0.56–0.84）；研究者评估PFS延长6.3个月，但本次摘要未列两组绝对中位PFS，故不反推。',follow:'中位随访50个月。',links:[['原始论文','https://pubmed.ncbi.nlm.nih.gov/25693012/']]},

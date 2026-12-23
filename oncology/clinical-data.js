@@ -1,5 +1,5 @@
 /* Beginner explanations and source-bound protocol examples. No patient orders. */
-const CLINICAL_VERSION='20261218-7';
+const CLINICAL_VERSION='20261223-1';
 const CLINICAL_REFERENCES={
  recist:['RECIST 1.1 · EORTC（标准定义参考）','https://recist.eortc.org/recist-1-1-2/'],
  ctcae:['NCI CTCAE v5.0（分级采用此版本，不混用v6）','https://ctep.cancer.gov/protocoldevelopment/electronic_applications/ctc.htm'],
