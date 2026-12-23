@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const root=path.join(__dirname,'..'),ctx={document:{addEventListener(){}},console};vm.createContext(ctx);
-for(const f of ['data','drugs','guidelines','guidelines-extra','clinical-data','learning-revision','questionnaire-data','quick-data','questionnaire','drug-search'])vm.runInContext(fs.readFileSync(path.join(root,f+'.js'),'utf8'),ctx);
+for(const f of ['data','drugs','guidelines','guidelines-extra','clinical-data','learning-revision','protocol-extensions','source-doses','source-index','dose-catalog','questionnaire-data','quick-data','questionnaire','drug-search'])vm.runInContext(fs.readFileSync(path.join(root,f+'.js'),'utf8'),ctx);
 const run=s=>vm.runInContext(s,ctx);let total=0;
 const test=(name,s)=>{assert.equal(run(s),true,name);total++;};
 run(`function fixture(cancer='lung'){return quickEmpty(cancer)};function top(q){const r=quickMatch(q).results;return r.filter(x=>x.score===r[0]?.score);}function excludes(q,sub){return quickMatch(q).excluded.some(r=>r.entry.subtype===sub);}`);

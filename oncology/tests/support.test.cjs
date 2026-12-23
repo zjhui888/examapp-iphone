@@ -1,0 +1,26 @@
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.join(__dirname,'..'),ctx={console,document:{addEventListener(){}}};vm.createContext(ctx);
+for(const n of ['data','drugs','guidelines','guidelines-extra','clinical-data','learning-revision','protocol-extensions','source-doses','source-index','dose-catalog','support-hub','questionnaire-data','quick-data','drug-search','medical-chinese'])vm.runInContext(fs.readFileSync(path.join(root,n+'.js'),'utf8'),ctx);
+const run=s=>vm.runInContext(s,ctx);let count=0;
+function test(name,s){assert.equal(run(s),true,name);count++;}
+test('All source pages exist',`allDoseRecords().every(r=>{const d=GUIDE_DOCS.find(d=>d.id===r.source.doc);return d&&r.source.pdf.length&&r.source.pdf.every(p=>Number.isInteger(p)&&p>=1&&p<=d.pages)})`);
+test('No dose missing context or formulation',`allDoseRecords().every(r=>[r.name,r.form,r.setting,r.dose,r.route,r.schedule,r.course,r.notes].every(Boolean))`);
+test('All guides extracted',`FULL_GUIDE_INDEX.completed&&FULL_GUIDE_INDEX.books.length===29&&FULL_GUIDE_INDEX.totalPages===5764&&FULL_GUIDE_INDEX.books.every(b=>b.pages===b.extracted)`);
+test('Support only global',`SUPPORT_CANCER_IDS.size===5&&CANCERS.filter(c=>!SUPPORT_CANCER_IDS.has(c.id)).length===25&&SUPPORT_MODULES.length===13`);
+test('Every index item has an explicit dose state',`buildLookupIndex().every(r=>Array.isArray(dosesForDrug(r.name)))`);
+test('Topotecan route separated',`dosesForDrug('托泊替康').some(d=>d.route==='口服'&&d.dose.includes('2.3'))&&dosesForDrug('托泊替康').some(d=>d.route==='静脉'&&d.dose.includes('1.25'))`);
+test('PARP renal note preserved',`dosesForDrug('奥拉帕利').some(d=>d.group==='卵巢癌'&&d.notes.includes('31–50')&&d.notes.includes('200 mg每日2次'))`);
+test('Niraparib OR vs AND not collapsed',`dosesForDrug('尼拉帕利').some(d=>d.setting.includes('或')&&d.dose==='200 mg/日')&&dosesForDrug('尼拉帕利').some(d=>d.setting.includes('且')&&d.dose==='300 mg/日')`);
+test('Fentanyl strength not initial dose',`dosesForDrug('芬太尼').every(d=>d.dose.includes('不是统一起始量')&&d.notes.includes('不提供自动换算'))`);
+test('EPO alternatives not combined',`dosesForDrug('促红细胞生成素').every(d=>d.schedule.includes('不能叠加'))`);
+test('Different long acting products kept separate',`dosesForDrug('拓培非格司亭')[0].dose.includes('2 mg')&&dosesForDrug('艾贝格司亭α')[0].dose.includes('20 mg')`);
+test('Off-label status preserved',`dosesForDrug('海曲泊帕')[0].setting.includes('尚未批准')`);
+test('Risk ratio not receptor',`expandMedicalString('HR 0.68').includes('风险比')&&expandMedicalString('HR=1.2').includes('风险比')&&expandMedicalString('HR阳性').includes('激素受体')`);
+test('Cancer-specific TC',`expandMedicalString('TC','breast').includes('多西他赛')&&expandMedicalString('TC','ovary').includes('卡铂')`);
+test('Existing Chinese not doubled',`expandMedicalString('表皮生长因子受体（EGFR）')==='表皮生长因子受体（EGFR）'`);
+test('Day frequency translated',`expandMedicalString('q21d').includes('每21天重复')&&expandMedicalString('q8h').includes('每8小时一次')`);
+test('Drug search does not depend on display translation',`searchDrugIndex('T-DXd')[0].name==='德曲妥珠单抗'&&searchDrugIndex('托泊替康').length>0`);
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),app=fs.readFileSync(path.join(root,'app.js'),'utf8'),sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+assert(!html.includes('id="tab-support"'));assert(!app.includes('support:renderSupport'));assert(!fs.readFileSync(path.join(root,'clinical-ui.js'),'utf8').includes('function renderSupport('));
+for(const n of ['protocol-extensions','source-doses','source-index','dose-catalog','support-hub','medical-chinese'])assert(html.includes(n+'.js?v=20261221-3')&&sw.includes(n+'.js?v=20261221-3'));
+console.log(`${count} support and dose checks passed; global entry and offline assets verified.`);
