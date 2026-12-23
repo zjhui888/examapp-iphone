@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const enc = encodeURIComponent;
-  const R = window.TCM_REFERENCE, L = window.TCM_LEARNING, X = window.TCM_EXTRA, S = window.TCM_SHENNONG, ST = window.TCM_SHENNONG_THEORY;
+  const R = window.TCM_REFERENCE, L = window.TCM_LEARNING, X = window.TCM_EXTRA, S = window.TCM_SHENNONG, ST = window.TCM_SHENNONG_THEORY, SC = window.TCM_SHENNONG_CASES;
   if (!R || !L || !X || !window.TCM_DATA?.length) {
     $('main').innerHTML = '<div class="empty loading-error">部分学习资料未加载，请刷新页面重试。</div>'; return;
   }
@@ -243,9 +243,11 @@
     topbar(name,'shennong',true);
     const pages=(v.pages||[]).map(n=>'PDF第'+(n+3)+'页（书内页码'+n+'）').join('、')||'页码待核';
     const related=H.get(v.mapped||name)?.records||[];
+    const example=SC?.entries?.[name];
     $('main').innerHTML='<div class="detail-hero"><div class="eyebrow">倪注《神农本草经》· 讲义索引</div><h2>'+esc(name)+'</h2><p>'+esc(v.title||'')+'</p></div>'+
       block('讲义精要',p(v.summary||'该条讲义摘要尚待逐页校录。'))+
       (v.note?block('名称与版本辨析',p(v.note)):'')+
+      (example?block(example.kind, p(example.summary)+p(example.lectureNote)+p('讲义举例：'+example.example)+(example.historicalDose?p(example.historicalDose):'')+p('安全与辨读：'+example.caution)+p('出处：书内页码'+example.bookPage+'；PDF第'+(example.bookPage+3)+'页。'), 'source-note'):'')+
       block('原书定位',p(pages)+p('来源：用户上传《讲义-倪海厦人纪系列之神农本草经》V100415.01。'))+
       block('现有方剂库中的关联记录',related.length?related.slice(0,12).map(r=>'<a class="row" href="'+route('formula',String(r.f.id))+'"><div class="row-body"><h3>'+esc(r.f.title)+'</h3><p>方剂原录药味：'+esc(r.raw)+'</p></div>'+icon('chevron','chevron')+'</a>').join(''):p('现有183条方剂记录中暂未匹配到同名药味。此处只展示本站方剂库记录，不冒充 PDF 原讲义案例。'))+
       block('学习与安全提示',p('本页为讲义内容的索引性精简整理，不替代原文。古代药名、现代药典品种及炮制规格可能不同；涉及毒性药物、禁忌和剂量，须另行核对现行药典及法规。'))+
