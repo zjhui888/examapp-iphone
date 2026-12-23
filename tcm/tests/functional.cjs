@@ -1,0 +1,59 @@
+/* Run with NODE_PATH pointing to a jsdom installation; localhost static server required. */
+const assert=require('node:assert/strict');
+const {JSDOM,VirtualConsole}=require('jsdom');
+const BASE=process.env.TCM_TEST_URL||'http://127.0.0.1:8765/tcm/';
+const fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(__dirname,'../..');
+const server=process.env.TCM_TEST_URL?null:require('node:http').createServer((req,res)=>{let p=path.join(root,decodeURIComponent(new URL(req.url,BASE).pathname));if(p.endsWith('/'))p+='index.html';if(!p.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}try{const data=fs.readFileSync(p);res.setHeader('Content-Type',p.endsWith('.js')?'application/javascript':p.endsWith('.css')?'text/css':p.endsWith('.svg')?'image/svg+xml':'text/html');res.end(data);}catch{res.writeHead(404);res.end();}});
+const errors=[];
+const vc=new VirtualConsole();vc.on('jsdomError',e=>{if(!/Not implemented: (window.scrollTo|navigation)/.test(e.message))errors.push(e.message);});
+async function load(url=BASE){const dom=await JSDOM.fromURL(url,{resources:'usable',runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){w.scrollTo=()=>{};w.alert=()=>{};w.matchMedia=()=>({matches:false,addListener(){},removeListener(){}});}});await new Promise((resolve,reject)=>{if(dom.window.document.readyState==='complete')return resolve();dom.window.addEventListener('load',resolve);setTimeout(()=>reject(Error('load timeout')),10000).unref();});return dom;}
+async function go(w,path){w.location.hash=path;await new Promise(r=>setTimeout(r,5));}
+function input(w,text){const s=w.document.getElementById('search');s.value=text;s.dispatchEvent(new w.Event('input',{bubbles:true}));}
+(async()=>{
+ if(server)await new Promise(r=>server.listen(8765,'127.0.0.1',r));
+ const d=await load(),w=d.window,doc=w.document;
+ assert.equal(w.TCM_DIAGNOSTICS.formulas,183);assert.ok(w.TCM_DIAGNOSTICS.herbs>150);
+ const original=JSON.stringify(w.TCM_DATA.map(f=>({id:f.id,name:f.name,dose:f.dose,source:f.source})));
+ assert.equal(doc.querySelectorAll('.module-card').length,4);
+ assert.equal(doc.querySelectorAll('.bottom-nav a').length,5);
+ await go(w,'formula');assert.match(doc.getElementById('resultCount').textContent,/183/);
+ input(w,'桂枝汤');assert.ok(doc.querySelector('#results a[href="#formula/8"]'));
+ input(w,'不存在的方剂');assert.match(doc.getElementById('results').textContent,/暂未找到/);
+ doc.querySelector('[data-clear]').click();assert.match(doc.getElementById('resultCount').textContent,/183/);
+ await go(w,'formula/8');assert.match(doc.querySelector('main').textContent,/经典原歌/);assert.match(doc.querySelector('main').textContent,/桂枝 10g/);
+ assert.equal(doc.querySelectorAll('.dose-chip').length,5);
+ doc.querySelector('[data-save]').click();assert.ok(JSON.parse(w.localStorage.getItem('tcm-fav-v1')).includes(8));
+ const n=doc.getElementById('personalNote');n.value='<img src=x onerror=alert(1)> 方歌笔记';n.dispatchEvent(new w.Event('input',{bubbles:true}));
+ await go(w,'notes');assert.equal(doc.querySelector('main img'),null);assert.match(doc.querySelector('main').textContent,/方歌笔记/);
+ await go(w,'favorites');assert.match(doc.querySelector('main').textContent,/桂枝汤/);
+ await go(w,'herb/薄荷');assert.match(doc.querySelector('main').textContent,/3～6g/);assert.match(doc.querySelector('main').textContent,/肺、肝经/);
+ await go(w,'herb');input(w,'麦门冬');assert.match(doc.querySelector('#results').textContent,/麦冬/);
+ await go(w,'formula/158');assert.match(doc.querySelector('main').textContent,/10（原录未标单位）/);
+ await go(w,'formula/131');assert.match(doc.querySelector('main').textContent,/方名与组成明显不符/);assert.equal(doc.querySelector('a[href="study.html#f131"]'),null);
+ await go(w,'oncology');assert.match(doc.getElementById('resultCount').textContent,/6 条/);
+ input(w,'刘鲁明');assert.match(doc.querySelector('#results').textContent,/清胰化积/);
+ await go(w,'oncology/qyhj2020');assert.match(doc.querySelector('main').textContent,/七味版本/);assert.match(doc.querySelector('main').textContent,/不能|临床适用性/);
+ await go(w,'oncology');doc.querySelector('[data-clear]').click();doc.querySelector('[data-mode="pairs"]').click();assert.equal(doc.querySelectorAll('.pair-card').length,8);
+ doc.querySelector('[data-mode="original"]').click();assert.match(doc.getElementById('resultCount').textContent,/5 条/);
+ await go(w,'medicine');assert.match(doc.getElementById('resultCount').textContent,/13 条/);input(w,'白土苓');assert.match(doc.querySelector('#results').textContent,/复方苦参注射液/);
+ await go(w,'medicine/m-feiliuping');assert.match(doc.querySelector('main').textContent,/院内制剂/);assert.match(doc.querySelector('main').textContent,/仅限广安门/);
+ // Every formula must render its complete, unchanged source string.
+ for(const f of w.TCM_DATA){await go(w,'formula/'+f.id);assert.equal(doc.querySelector('.raw-dose').textContent,'原录全文：'+f.dose,'dose mismatch: '+f.id);assert.ok(doc.querySelectorAll('.dose-chip').length>0,'no parsed items: '+f.id);}
+ assert.equal(JSON.stringify(w.TCM_DATA.map(f=>({id:f.id,name:f.name,dose:f.dose,source:f.source}))),original);
+ await go(w,'about');doc.querySelector('[data-toggle-theme]').click();assert.equal(doc.documentElement.dataset.theme,'light');
+ assert.equal(errors.length,0,errors.join('\n'));
+ console.log('PASS: four modules, search, empty state, source details, favorites, notes escaping, missing units, all 183 locked dose strings.');
+ console.log('Diagnostics:',JSON.stringify(w.TCM_DIAGNOSTICS));
+ d.window.close();
+ const old=await load(BASE+'study.html');const ow=old.window;
+ assert.ok(ow.document.querySelector('[data-fc-action="reveal"]'));
+ ow.document.querySelector('[data-fc-action="reveal"]').click();
+ assert.ok(ow.document.querySelector('[data-fc-action="rate"]'));
+ ow.document.querySelector('[data-grade="3"]').click();
+ const fsrs=JSON.parse(ow.localStorage.getItem('tcm-daily-fsrs6-v1'));assert.ok(Object.keys(fsrs.records).length>0);
+ assert.ok(!Object.keys(fsrs.records).some(id=>['131','135'].includes(id)));
+ assert.equal(errors.length,0,errors.join('\n'));
+ ow.close();console.log('PASS: existing daily review reveals, grades, schedules, and saves using the original FSRS storage key.');
+ if(server)server.close();
+})().catch(e=>{if(server)server.close();console.error(e);process.exit(1)});
