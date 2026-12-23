@@ -221,9 +221,20 @@
     topbar('倪注本草经','shennong');
     const entries=Object.entries(S?.herbs||{}).filter(([k,v])=>k!=='meta'&&v&&typeof v==='object');
     const meta=S?.meta||{};
-    $('main').innerHTML='<h2 class="browse-heading">倪注《神农本草经》研习索引</h2>
-      '<a class="row" href="'+route('shennong','theory')+'"><div class="row-body"><div class="row-top"><h3>药性总义 · 十个核心专题</h3>'+badge('新增课程')+'</div><p>五味五色、气味厚薄、升降浮沉、五脏补泻、六淫、五行与配伍。</p><div class="doctor">讲义书内页码2—3 · 原创精简讲解</div></div>'+icon('chevron','chevron')+'</a>'+<p class="list-note">按上传讲义整理药名、对应原书页码与精简学习提示。当前为既有结构化索引，尚不能视为全书逐条校录；未收录条目将继续核对补齐。</p><div class="search-box">'+icon('search')+'<input type="search" id="shenSearch" placeholder="搜索药名、古名或讲义关键词" autocomplete="off"></div><div class="list-note">讲义版本：'+esc(meta.edition||'版本待核')+' · 当前索引 '+entries.length+' 条药名记录 · 去重药名 '+(meta.distinct||'待核')+' 条</div><div id="shenResults" class="results-list"></div>'+footer();
-    const render=()=>{const q=($('shenSearch')?.value||'').trim().toLowerCase();const found=entries.filter(([name,v])=>(name+' '+(v.title||'')+' '+(v.summary||'')+' '+(v.note||'')).toLowerCase().includes(q));$('shenResults').innerHTML=found.map(([name,v])=>'<a class="row" href="'+route('shennong',name)+'"><div class="herb-monogram">'+esc(name.slice(0,1))+'<small>本经</small></div><div class="row-body"><div class="row-top"><h3>'+esc(name)+'</h3>'+badge(v.title||'讲义条目')+'</div><p>'+esc(v.summary||'讲义内容待逐页核对。')+'</p><div class="doctor">PDF原书页码：'+(v.pages||[]).join('、')+'</div></div>'+icon('chevron','chevron')+'</a>').join('')||'<div class="empty">没有找到匹配药物</div>';};
+    $('main').innerHTML=
+      '<h2 class="browse-heading">倪注《神农本草经》研习索引</h2>'+
+      '<p class="list-note">按上传讲义整理药名、对应原书页码与精简学习提示。当前为既有结构化索引，尚不能视为全书逐条校录；未收录条目将继续核对补齐。</p>'+
+      '<a class="row" href="'+route('shennong','theory')+'"><div class="row-body"><div class="row-top"><h3>药性总义 · 十个核心专题</h3>'+badge('新增课程')+'</div><p>五味五色、气味厚薄、升降浮沉、五脏补泻、六淫、五行与配伍。</p><div class="doctor">讲义书内页码2—3 · 原创精简讲解</div></div>'+icon('chevron','chevron')+'</a>'+
+      '<div class="search-box">'+icon('search')+'<input type="search" id="shenSearch" placeholder="搜索药名、古名或讲义关键词" autocomplete="off"></div>'+
+      '<div class="list-note">讲义版本：'+esc(meta.edition||'版本待核')+' · 当前索引 '+entries.length+' 条药名记录 · 去重药名 '+(meta.distinct||'待核')+' 条</div>'+
+      '<div id="shenResults" class="results-list"></div>'+footer();
+    const render=()=>{
+      const q=($('shenSearch')?.value||'').trim().toLowerCase();
+      const found=entries.filter(([name,v])=>(name+' '+(v.title||'')+' '+(v.summary||'')+' '+(v.note||'')).toLowerCase().includes(q));
+      $('shenResults').innerHTML=found.map(([name,v])=>
+        '<a class="row" href="'+route('shennong',name)+'"><div class="herb-monogram">'+esc(name.slice(0,1))+'<small>本经</small></div><div class="row-body"><div class="row-top"><h3>'+esc(name)+'</h3>'+badge(v.title||'讲义条目')+'</div><p>'+esc(v.summary||'讲义内容待逐页核对。')+'</p><div class="doctor">PDF原书页码：'+(v.pages||[]).join('、')+'</div></div>'+icon('chevron','chevron')+'</a>'
+      ).join('')||'<div class="empty">没有找到匹配药物</div>';
+    };
     $('shenSearch').addEventListener('input',render);render();
   }
   function shennongDetail(name){
