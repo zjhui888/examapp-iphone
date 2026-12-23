@@ -13,3 +13,12 @@ main{max-width:1000px;margin:auto;padding:17px 24px calc(115px + env(safe-area-i
 @media(max-width:359px){main{padding-left:12px;padding-right:12px}.hero-content{max-width:90%}.module-card .icon-disc{width:58px;height:58px}.module-card b{font-size:12px}.module-card small{font-size:8px}.quick-links a{font-size:10px}.row{padding:13px 11px;gap:8px}.row h3{font-size:16px}}
 .round[aria-pressed=true]{color:var(--gold)}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* Source-index reading details */
+.shen-field{padding:12px 0;border-bottom:1px solid var(--line)}
+.shen-field:first-child{padding-top:0}
+.shen-field:last-child{border-bottom:0;padding-bottom:0}
+.shen-field b{display:block;font-size:13px;color:var(--accent);margin-bottom:5px}
+.shen-field small{display:block;font-size:11px;margin-top:4px}
+.shen-field p{overflow-wrap:anywhere}

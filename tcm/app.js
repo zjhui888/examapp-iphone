@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const enc = encodeURIComponent;
-  const R = window.TCM_REFERENCE, L = window.TCM_LEARNING, X = window.TCM_EXTRA, S = window.TCM_SHENNONG, ST = window.TCM_SHENNONG_THEORY, SC = window.TCM_SHENNONG_CASES;
+  const R = window.TCM_REFERENCE, L = window.TCM_LEARNING, X = window.TCM_EXTRA, S = window.TCM_SHENNONG, ST = window.TCM_SHENNONG_THEORY, SC = window.TCM_SHENNONG_CASES, SF = window.TCM_SHENNONG_FULL;
   if (!R || !L || !X || !window.TCM_DATA?.length) {
     $('main').innerHTML = '<div class="empty loading-error">部分学习资料未加载，请刷新页面重试。</div>'; return;
   }
@@ -82,8 +82,8 @@
   function classical(f){if([122,151,169,177,131,135].includes(f.id))return null;return L.songs[f.title] || null;}
   function topbar(title='方药研习',parent='home',detail=false){
     $('topbar').innerHTML='<div class="topbar-inner">'+(current.section==='home'?'<a class="round" href="#about" aria-label="资料与工具">'+icon('menu')+'</a>':'<a class="round" href="'+route(parent)+'" data-back aria-label="返回">'+icon('back')+'</a>')+'<div><h1>'+esc(title)+'</h1>'+(current.section==='home'?'<span class="eyebrow">THE STUDY OF CHINESE MEDICINE</span>':'')+'</div>'+(detail?'<button class="round" data-save="'+esc(current.section+':'+current.id)+'" aria-label="'+(isSaved(current.section,current.id)?'取消收藏':'收藏条目')+'" aria-pressed="'+isSaved(current.section,current.id)+'">'+icon('star')+'</button>':'<button class="round" data-toggle-theme aria-label="切换明暗主题">'+icon(document.documentElement.dataset.theme==='dark'?'sun':'moon')+'</button>')+'</div>';
-    const tabs=[['home','首页'],['herb','中药'],['shennong','本草经'],['formula','方剂'],['oncology','中医肿瘤'],['medicine','中成药']];
-    $('bottomNav').innerHTML=tabs.map(([s,n])=>'<a href="'+route(s)+'" class="'+(current.section===s?'active':'')+'"'+(current.section===s?' aria-current="page"':'')+'>'+icon(s)+'<span>'+n+'</span></a>').join('');
+    const tabs=[['home','首页'],['herb','中药'],['formula','方剂'],['oncology','中医肿瘤'],['medicine','中成药']];
+    $('bottomNav').innerHTML=tabs.map(([s,n])=>'<a href="'+route(s)+'" class="'+((current.section===s||(s==='herb'&&current.section==='shennong'))?'active':'')+'"'+((current.section===s||(s==='herb'&&current.section==='shennong'))?' aria-current="page"':'')+'>'+icon(s)+'<span>'+n+'</span></a>').join('');
   }
   function footer(){return '<footer class="site-foot">方药研习 · 学而有据，方药有源<br>医学学习资料，须辨证并核对现行说明书。<br><a href="#about">资料与版本</a> · <a href="./case/">处方拆解</a> · <a href="./ocr/">图片转文字</a></footer>';}
   function home(){
@@ -94,7 +94,7 @@
     const due=Object.entries(records).filter(([id,r])=>fm.has(id)&&!fm.get(id).flagged&&r.due<=Date.now()).length;
     $('main').innerHTML='<div class="home-intro"><b>一药一方，日有所学</b><span>'+new Date().toLocaleDateString('zh-CN',{month:'long',day:'numeric'})+' · 研习手记</span></div>'+
       '<article class="hero"><div class="hero-content"><div class="eyebrow">今日一药 / DAILY HERB</div><h2>'+esc(daily[0])+'<span class="seal">中药</span></h2><p class="hero-meta">'+esc(daily[2])+' · 归'+esc(daily[3])+'</p><p class="hero-effect">'+esc(daily[5])+'</p><a href="'+route('herb',daily[0])+'">查看详情 '+icon('chevron')+'</a></div><span class="hero-foot">本草意象 · 插画非鉴药图</span></article>'+
-      '<div class="modules">'+[['herb','中药',H.size+' 条本草索引'],['shennong','倪注本草经',S?Object.keys(S.herbs||{}).length+' 条药物讲义索引':'讲义研习'],['formula','方剂','183 条老师原录'],['oncology','中医肿瘤','名医经验 · 支持治疗'],['medicine','中成药',X.medicines.length+' 条制剂资料']].map(([s,n,d])=>'<a class="module-card" href="'+route(s)+'"><span class="icon-disc">'+icon(s)+'</span><b>'+n+'</b><small>'+d+'</small></a>').join('')+'</div>'+
+      '<div class="modules">'+[['herb','中药','385 条本经讲义 · 现代索引'],['formula','方剂','183 条老师原录'],['oncology','中医肿瘤','名医经验 · 支持治疗'],['medicine','中成药',X.medicines.length+' 条制剂资料']].map(([s,n,d])=>'<a class="module-card" href="'+route(s)+'"><span class="icon-disc">'+icon(s)+'</span><b>'+n+'</b><small>'+d+'</small></a>').join('')+'</div>'+
       '<div class="home-two"><article class="study-card"><span class="eyebrow">温 故 知 新</span><h3>把方歌，记进心里</h3><p>先回想，再翻看；原歌与本站药味分开核对。</p><div class="daily-stats"><div><b>'+learned+'</b><small>已学方剂</small></div><div><b>'+due+'</b><small>到期复习</small></div><div><b>'+fav.length+'</b><small>收藏方剂</small></div></div><a class="primary" href="study.html">开始每日背诵 '+icon('chevron')+'</a></article><div class="quick-links"><a href="#favorites">'+icon('star')+'我的收藏</a><a href="#notes">'+icon('note')+'研习笔记</a><a href="./case/">'+icon('formula')+'处方拆解</a><a href="./ocr/">'+icon('camera')+'图片转文字</a></div></div>'+
       '<div class="section-heading"><h2>从经典，到临床思路</h2><a class="text-link" href="#oncology">进入肿瘤研习 ›</a></div>'+rowFormula(fm.get('8'))+
       '<div class="quote">熟读而精思 · 博学而审问</div>'+footer();
@@ -117,7 +117,7 @@
     const q=state.query[s]||''; const mode=state.mode[s];
     const segments=s==='formula'?'<div class="segments" aria-label="方剂范围">'+[['all','全部老师方'],['classic','有经典原歌'],['saved','我的收藏']].map(([v,n])=>'<button data-mode="'+v+'" class="'+(mode===v?'active':'')+'">'+n+'</button>').join('')+'</div>':s==='oncology'?'<div class="segments" aria-label="肿瘤资料范围">'+[['experts','名医经验'],['original','原站肿瘤方'],['pairs','支持治疗药对']].map(([v,n])=>'<button data-mode="'+v+'" class="'+(mode===v?'active':'')+'">'+n+'</button>').join('')+'</div>':'';
     const intro=s==='herb'?'保留炮制与药名差异。原录用量在各方下逐条核对。':s==='formula'?'183 条组成与剂量保持原录；古歌、本站记忆歌分开展示。':s==='oncology'?'按医家与文献版本学习。经验方、研究配方、成果制剂分别标明。':'按具体厂家、剂型与公开来源学习；院内制剂单独标记。';
-    $('main').innerHTML='<div class="search-box">'+icon('search')+'<input type="search" id="search" autocomplete="off" aria-label="'+esc(placeholders[s])+'" placeholder="'+esc(placeholders[s])+'" value="'+esc(q)+'"></div>'+segments+'<p class="list-note">'+intro+'</p><div id="quickFilters" class="filters"></div><div class="result-meta"><span id="resultCount" role="status" aria-live="polite"></span><button data-clear>清除筛选</button></div><div class="list-shell"><div id="results"></div><aside class="category-rail" id="categories" aria-label="分类索引"></aside></div>'+footer();
+    $('main').innerHTML='<div class="search-box">'+icon('search')+'<input type="search" id="search" autocomplete="off" aria-label="'+esc(placeholders[s])+'" placeholder="'+esc(placeholders[s])+'" value="'+esc(q)+'"></div>'+segments+(s==='herb'?shennongEntry():'')+'<p class="list-note">'+intro+'</p><div id="quickFilters" class="filters"></div><div class="result-meta"><span id="resultCount" role="status" aria-live="polite"></span><button data-clear>清除筛选</button></div><div class="list-shell"><div id="results"></div><aside class="category-rail" id="categories" aria-label="分类索引"></aside></div>'+footer();
     $('search').addEventListener('input',ev=>{state.query[s]=ev.target.value;state.limit[s]=60;renderList();});
     renderList();
   }
@@ -140,6 +140,7 @@
     const limit=state.limit[s]||60;
     $('resultCount').textContent=data.length+' 条'+(cat?' · '+cat:'')+(q?' · “'+q+'”':'');
     $('results').innerHTML=data.length?data.slice(0,limit).map(renderer).join('')+(data.length>limit?'<button class="secondary list-more" data-more>继续查看（剩余 '+(data.length-limit)+' 条）</button>':''):'<div class="empty">'+icon('search')+'<h3>暂未找到相应条目</h3><p>试试药名的简写，或清除分类后再搜索。</p><button class="secondary" data-clear>清除筛选</button></div>';
+    if(s==='herb'&&q&&SF){const found=SF.entries.filter(e=>shenNameMatch(e,q));if(found.length)$('results').insertAdjacentHTML('afterbegin','<div class="section-label">古籍讲义匹配（与现代药典分列）</div>'+found.slice(0,12).map(shenRow).join('')+(found.length>12?'<a class="secondary" href="#shennong">查看其余讲义条目</a>':''));}
   }
   function detailHeading(name,tags,sub,ic){return '<div class="detail-head"><span class="icon-disc">'+icon(ic)+'</span><h2>'+esc(name)+'</h2><div class="tags">'+tags+'</div>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div>';}
   function noteBlock(key){return block('我的研习笔记','<textarea id="personalNote" data-note="'+esc(key)+'" placeholder="记录记忆方法、待核问题与带教要点；仅存当前浏览器。" aria-label="我的研习笔记">'+esc(notes[key]||'')+'</textarea><p class="small muted" id="noteStatus">仅在本机保存，不上传；请勿写入患者身份信息。</p>');}
@@ -172,9 +173,13 @@
       block('相关方剂 · 原录剂量',h.records.length?'<div class="table-wrap"><table><thead><tr><th>方剂 / 记录</th><th>原录药名</th><th>原录剂量</th></tr></thead><tbody>'+h.records.map(r=>'<tr><td><a href="'+route('formula',String(r.f.id))+'">'+esc(r.f.title)+'</a><br><small class="muted">'+esc(r.f.source)+' · '+r.f.id+'</small></td><td>'+esc(r.name)+'</td><td>'+esc(r.dose)+'</td></tr>').join('')+'</tbody></table></div>':p('暂无老师方配伍记录。'))+
       shennongBlock(name,variants)+noteBlock('herb:'+name)+footer();
   }
+  function shenNameMatch(e,q){return [e.title,...e.aliases,...e.subentries.map(x=>x.name)].some(n=>n.toLowerCase().includes(q.toLowerCase()));}
+  function shennongEntry(){return SF?'<a class="row" href="#shennong"><div class="herb-monogram">经<small>古籍</small></div><div class="row-body"><div class="row-top"><h3>倪注《神农本草经》</h3>'+badge('385 条')+'</div><p>上经、中经、下经、增补 · 药性总义与原书举例</p><div class="doctor">按讲义原编号与原页码查阅</div></div>'+icon('chevron','chevron')+'</a>':'';}
+  function shenRow(v){return '<a class="row" href="'+route('shennong',v.id)+'"><div class="herb-monogram">'+esc(v.title[0])+'<small>本经</small></div><div class="row-body"><div class="row-top"><h3>'+esc(v.title)+'</h3>'+badge(v.section+' · '+v.number)+(v.risk?badge('安全慎读','warn'):'')+'</div><p>'+esc(v.summary)+'</p><div class="doctor">书内 '+v.pages.join('、')+' 页 · PDF '+v.pages.map(n=>n+15).join('、')+' 页</div></div>'+icon('chevron','chevron')+'</a>';}
   function shennongBlock(name,variants){
-    const SN=window.TCM_SHENNONG,entry=SN?.herbs[name]||variants.map(n=>SN?.herbs[n]).find(Boolean);if(!entry)return '';
-    return block('古籍延伸 · 原站讲义索引','<details><summary>《倪注神农本草经》关联条目</summary>'+p(entry.summary)+'<p class="small muted">条目：'+esc(entry.title)+'；正文页 '+entry.pages.join('、')+'。这是原站讲义索引，未重新核对PDF原文，不作为逐字引文。</p>'+ (entry.note?p(entry.note):'')+'</details>');
+    const names=[name,...variants], entries=(SF?.entries||[]).filter(e=>names.some(n=>e.title===n||e.aliases.some(a=>a.replace(/（.*）$/,'')===n)||e.subentries.some(x=>x.name===n)));
+    if(!entries.length)return '';
+    return block('古籍延伸 · 倪注《神农本草经》',p('古名、部位、炮制与现代品种未必等同。以下是原书阅读关联，不作替换依据。')+entries.map(shenRow).join(''));
   }
   function expertDetail(id){
     const e=X.experts.find(e=>e.id===id);if(!e)return missing();topbar('中医肿瘤','oncology',true);
@@ -200,13 +205,14 @@
       '<div class="notice neutral">学习摘要不是完整说明书。不跨厂家、剂型或规格套用用量，具体用量、禁忌与相互作用请在原始入口和现行包装说明书核对。</div>'+noteBlock('medicine:'+m.id)+footer();
   }
   function favorites(){topbar('我的收藏');
+    const ss=(SF?.entries||[]).filter(e=>bookmarks.includes('shennong:'+e.id)||bookmarks.includes('shennong:'+e.title));
     const fs=F.filter(f=>fav.includes(f.id)), hs=herbList.filter(h=>bookmarks.includes('herb:'+h.name)),es=X.experts.filter(e=>bookmarks.includes('oncology:'+e.id)),ms=X.medicines.filter(m=>bookmarks.includes('medicine:'+m.id));
-    $('main').innerHTML='<h2 class="browse-heading">值得反复温习</h2><p class="list-note">已沿用原站方剂收藏，收藏仅在当前浏览器保存。</p>'+(fs.length+hs.length+es.length+ms.length? (fs.length?'<div class="section-label">方剂</div>'+fs.map(rowFormula).join(''):'')+(hs.length?'<div class="section-label">中药</div>'+hs.map(rowHerb).join(''):'')+(es.length?'<div class="section-label">中医肿瘤</div>'+es.map(rowExpert).join(''):'')+(ms.length?'<div class="section-label">中成药</div>'+ms.map(rowMedicine).join(''):''):'<div class="empty">'+icon('star')+'<h3>从第一条收藏开始</h3><p>打开详情，点击右上角星标即可收藏。</p><a class="secondary" href="#formula">去选一首方歌</a></div>')+footer();}
+    $('main').innerHTML='<h2 class="browse-heading">值得反复温习</h2><p class="list-note">已沿用原站方剂收藏，收藏仅在当前浏览器保存。</p>'+(fs.length+hs.length+es.length+ms.length+ss.length? (fs.length?'<div class="section-label">方剂</div>'+fs.map(rowFormula).join(''):'')+(hs.length?'<div class="section-label">中药</div>'+hs.map(rowHerb).join(''):'')+(es.length?'<div class="section-label">中医肿瘤</div>'+es.map(rowExpert).join(''):'')+(ms.length?'<div class="section-label">中成药</div>'+ms.map(rowMedicine).join(''):'')+(ss.length?'<div class="section-label">本草经</div>'+ss.map(shenRow).join(''):''):'<div class="empty">'+icon('star')+'<h3>从第一条收藏开始</h3><p>打开详情，点击右上角星标即可收藏。</p><a class="secondary" href="#formula">去选一首方歌</a></div>')+footer();}
   function notesPage(){topbar('研习笔记');
     const list=Object.entries(notes).filter(([,v])=>typeof v==='string'&&v.trim());
     $('main').innerHTML='<h2 class="browse-heading">我的研习手记</h2><p class="list-note">详情页的笔记会自动保存在本浏览器。清除网站数据会丢失，可先导出备份。</p><div class="inline-actions"><button class="secondary" data-export>导出收藏与笔记</button></div>'+ (list.length?list.map(([k,v])=>{const [s,...rest]=k.split(':'),id=rest.join(':'),title=s==='formula'?fm.get(id)?.title:s==='oncology'?X.experts.find(e=>e.id===id)?.name:s==='medicine'?X.medicines.find(m=>m.id===id)?.name:id;return '<a class="row" href="'+route(s,id)+'"><div class="row-body"><h3>'+esc(title||id)+'</h3><p>'+esc(v)+'</p></div>'+icon('chevron','chevron')+'</a>';}).join(''):'<div class="empty">'+icon('note')+'<h3>还没有研习笔记</h3><p>在任意药物或方剂详情下，写下你的记忆方法。</p></div>')+footer();}
   function about(){topbar('资料与工具');
-    $('main').innerHTML='<h2 class="browse-heading">学而有据，方药有源</h2><p class="list-note">四模块学习版 · 2026年12月23日</p>'+block('本次资料范围',p('原站183条方剂记录、'+H.size+'个关联药名索引、6条现代医家或医院方药资料、8组孙桂芝支持治疗药对、13条中成药及院内制剂资料。')+p('深色卡片式界面参考你提供的页面布局；本页未复制原App的名称、图标或药材照片。'))+
+    $('main').innerHTML='<h2 class="browse-heading">学而有据，方药有源</h2><p class="list-note">四模块学习版 · 2026年12月23日</p>'+block('本次资料范围',p('原站183条方剂记录、'+H.size+'个关联药名索引、6条现代医家或医院方药资料、8组孙桂芝支持治疗药对、13条中成药及院内制剂资料。')+p('本草经讲义完整编号索引385条：上经142、中经112、下经103、增补28；各卡为短节录与来源页码，非全文、非现代药典。')+p('深色卡片式界面参考你提供的页面布局；本页未复制原App的名称、图标或药材照片。'))+
       block('组成和剂量的保留规则',p('formulas.js沿用原站数据，原方名、原编号、原药物与剂量未改写。不同炮制、同名异量、未写单位和明显疑点均保留。')+p('记录131、135的“膈下逐瘀汤”与实际药味不符，保留供核查，暂停纳入新方背诵。')+'<a class="text-link" href="#formula/131">查看方名待核条目 ›</a>')+
       block('方歌版本',p('优先显示逐项核对的汪昂《汤头歌诀》古代原歌，涉及增辑者单独标记；已校对74个方名的原歌与附方原歌。其余使用本站原有整理歌或本次新编的组成记忆歌，均不冒称古籍原文。')+p('《汤头歌诀白话解》有多种编者和版次。本次没有把网络上未核定版次的内容标作某版书籍原文，也未复制现代白话注释。古歌可能包含古药名、药引或附方，本站组成仍以原录表为准。')+sources([['汪昂《汤头歌诀》古籍目录','https://zh.wikisource.org/zh-hans/湯頭歌訣']]))+
       block('中药资料',p('常见药新增性味、归经、主治、注意与来源摘要；其他药名保留原站功效及配伍索引，未核实字段明示待核。首页植物为装饰插画，不作药材鉴定。')+sources([['香港浸会大学 · 中药材图像数据库','https://library.hkbu.edu.hk/electronic/libdbs/mmd/index.html'],['香港浸会大学 · 中药方剂图像数据库','https://library.hkbu.edu.hk/electronic/libdbs/cmfid/index.html']]))+
@@ -218,48 +224,63 @@
   function missing(){topbar('未找到条目');$('main').innerHTML='<div class="empty"><h3>这个条目暂未收录</h3><a class="secondary" href="#home">返回首页</a></div>';}
 
   function shennongBrowse(){
-    topbar('倪注本草经','shennong');
-    const entries=Object.entries(S?.herbs||{}).filter(([k,v])=>k!=='meta'&&v&&typeof v==='object');
-    const meta=S?.meta||{};
-    $('main').innerHTML=
-      '<h2 class="browse-heading">倪注《神农本草经》研习索引</h2>'+
-      '<p class="list-note">按上传讲义整理药名、对应原书页码与精简学习提示。当前为既有结构化索引，尚不能视为全书逐条校录；未收录条目将继续核对补齐。</p>'+
-      '<a class="row" href="'+route('shennong','theory')+'"><div class="row-body"><div class="row-top"><h3>药性总义 · 十个核心专题</h3>'+badge('新增课程')+'</div><p>五味五色、气味厚薄、升降浮沉、五脏补泻、六淫、五行与配伍。</p><div class="doctor">讲义书内页码2—3 · 原创精简讲解</div></div>'+icon('chevron','chevron')+'</a>'+
-      '<div class="search-box">'+icon('search')+'<input type="search" id="shenSearch" placeholder="搜索药名、古名或讲义关键词" autocomplete="off"></div>'+
-      '<div class="list-note">讲义版本：'+esc(meta.edition||'版本待核')+' · 当前索引 '+entries.length+' 条药名记录 · 去重药名 '+(meta.distinct||'待核')+' 条</div>'+
+    topbar('倪注本草经','herb');
+    const entries=SF?.entries||[],meta=SF?.meta||{};
+    $('main').innerHTML='<h2 class="browse-heading">神农本草经 · 讲义研习</h2>'+
+      '<p class="list-note">V100415.01 校勘版。按原编号整理 '+entries.length+' 个条目；原书短节录、历史医家观点、讲义举例与现代注意分开。非全书逐字复制，不作处方指南。</p>'+
+      '<a class="row" href="#shennong/theory"><div class="row-body"><div class="row-top"><h3>药性总义</h3>'+badge('基础理论')+'</div><p>五味五色、升降浮沉、补泻、六淫、五行、配伍、炮制</p><div class="doctor">书内 2—3 页 · PDF 17—18 页</div></div>'+icon('chevron','chevron')+'</a>'+
+      '<div class="search-box">'+icon('search')+'<input type="search" id="shenSearch" aria-label="搜索原书药名、古名或讲义内容" placeholder="搜索药名、古名、讲义关键词" value="'+esc(state.query.shennong||'')+'" autocomplete="off"></div>'+
+      '<div class="filters" id="shenFilters" aria-label="讲义分类">'+['','上经','中经','下经','增补','有举例','仅本经'].map(c=>'<button class="filter" data-shen-cat="'+esc(c)+'">'+esc(c||'全部')+(meta.sections?.[c]?' '+meta.sections[c]:'')+'</button>').join('')+'</div>'+
+      '<div class="result-meta"><span id="shenCount" aria-live="polite"></span><button id="shenClear">清除筛选</button></div>'+
       '<div id="shenResults" class="results-list"></div>'+footer();
     const render=()=>{
-      const q=($('shenSearch')?.value||'').trim().toLowerCase();
-      const found=entries.filter(([name,v])=>(name+' '+(v.title||'')+' '+(v.summary||'')+' '+(v.note||'')).toLowerCase().includes(q));
-      $('shenResults').innerHTML=found.map(([name,v])=>
-        '<a class="row" href="'+route('shennong',name)+'"><div class="herb-monogram">'+esc(name.slice(0,1))+'<small>本经</small></div><div class="row-body"><div class="row-top"><h3>'+esc(name)+'</h3>'+badge(v.title||'讲义条目')+'</div><p>'+esc(v.summary||'讲义内容待逐页核对。')+'</p><div class="doctor">PDF原书页码：'+(v.pages||[]).join('、')+'</div></div>'+icon('chevron','chevron')+'</a>'
-      ).join('')||'<div class="empty">没有找到匹配药物</div>';
+      const q=(state.query.shennong||'').trim().toLowerCase(),cat=state.category.shennong||'';
+      const found=entries.filter(v=>(!cat||(cat==='有举例'?v.examples.length:cat==='仅本经'?!v.hasAnnotations:v.section===cat))&&(!q||shenNameMatch(v,q)||[v.summary,...v.fields.map(f=>f.label+' '+f.text),...v.examples.map(f=>f.summary)].join(' ').toLowerCase().includes(q)));
+      const limit=state.limit.shennong||60;
+      $('shenCount').textContent=found.length+' 条（全部 '+entries.length+' 条）';
+      $('shenFilters').querySelectorAll('button').forEach(el=>{el.classList.toggle('active',el.dataset.shenCat===cat);el.setAttribute('aria-pressed',String(el.dataset.shenCat===cat));});
+      $('shenResults').innerHTML=found.length?found.slice(0,limit).map(shenRow).join('')+(found.length>limit?'<button id="shenMore" class="secondary list-more">继续查看（剩余 '+(found.length-limit)+' 条）</button>':''):'<div class="empty">没有找到匹配药物</div>';
+      if($('shenMore'))$('shenMore').onclick=()=>{state.limit.shennong=limit+60;render();};
     };
-    $('shenSearch').addEventListener('input',render);render();
+    $('shenSearch').addEventListener('input',ev=>{state.query.shennong=ev.target.value;state.limit.shennong=60;render();});
+    $('shenFilters').addEventListener('click',ev=>{const b=ev.target.closest('[data-shen-cat]');if(b){state.category.shennong=b.dataset.shenCat;state.limit.shennong=60;render();}});
+    $('shenClear').onclick=()=>{state.query.shennong='';state.category.shennong='';state.limit.shennong=60;$('shenSearch').value='';render();};
+    render();
   }
   function shennongDetail(name){
     if(name==='theory'){shennongTheoryDetail();return;}
-    const v=S?.herbs?.[name];if(!v){topbar('未找到本草条目','shennong');$('main').innerHTML='<div class="empty">该药物尚未进入结构化索引，后续核对原 PDF 后补录。</div>';return;}
-    topbar(name,'shennong',true);
-    const pages=(v.pages||[]).map(n=>'PDF第'+(n+3)+'页（书内页码'+n+'）').join('、')||'页码待核';
-    const related=H.get(v.mapped||name)?.records||[];
-    const example=SC?.entries?.[name];
-    $('main').innerHTML='<div class="detail-hero"><div class="eyebrow">倪注《神农本草经》· 讲义索引</div><h2>'+esc(name)+'</h2><p>'+esc(v.title||'')+'</p></div>'+
-      block('讲义精要',p(v.summary||'该条讲义摘要尚待逐页校录。'))+
-      (v.note?block('名称与版本辨析',p(v.note)):'')+
-      (example?block(example.kind, p(example.summary)+p(example.lectureNote)+p('讲义举例：'+example.example)+(example.historicalDose?p(example.historicalDose):'')+p('安全与辨读：'+example.caution)+p('出处：书内页码'+example.bookPage+'；PDF第'+(example.bookPage+3)+'页。'), 'source-note'):'')+
-      block('原书定位',p(pages)+p('来源：用户上传《讲义-倪海厦人纪系列之神农本草经》V100415.01。'))+
-      block('现有方剂库中的关联记录',related.length?related.slice(0,12).map(r=>'<a class="row" href="'+route('formula',String(r.f.id))+'"><div class="row-body"><h3>'+esc(r.f.title)+'</h3><p>方剂原录药味：'+esc(r.raw)+'</p></div>'+icon('chevron','chevron')+'</a>').join(''):p('现有183条方剂记录中暂未匹配到同名药味。此处只展示本站方剂库记录，不冒充 PDF 原讲义案例。'))+
-      block('学习与安全提示',p('本页为讲义内容的索引性精简整理，不替代原文。古代药名、现代药典品种及炮制规格可能不同；涉及毒性药物、禁忌和剂量，须另行核对现行药典及法规。'))+
-      '<div class="quick-links"><a href="'+route('shennong')+'">返回本草经索引</a><a href="'+route('herb',v.mapped||name)+'">查看现代中药索引</a></div>'+footer();
+    const all=SF?.entries||[];
+    const v=all.find(e=>e.id===name)||all.find(e=>e.title===name)||all.find(e=>e.aliases.some(a=>a.replace(/（.*）$/,'')===name));
+    if(!v){topbar('未找到本草条目','shennong');$('main').innerHTML='<div class="empty"><p>旧索引名称可能与原书题名不同，请按新索引搜索。</p><a class="secondary" href="#shennong">返回完整索引</a></div>';return;}
+    // Keep old bookmarks usable and write new ones using stable source IDs.
+    const safeId=v.id;
+    current.id=safeId;topbar(v.title,'shennong',true);
+    const page=n=>'书内第 '+n+' 页 · PDF 第 '+(n+15)+' 页';
+    const names=[v.title,...v.aliases.map(n=>n.replace(/（.*）$/,'')),...v.subentries.map(x=>x.name)];
+    const related=unique(names.map(n=>base(n))).filter(n=>H.has(n));
+    const classicalFields=v.fields.filter(f=>f.label==='本经原文'), basics=v.fields.filter(f=>['条目导言','产地','性味','归经','主治'].includes(f.label)), others=v.fields.filter(f=>!['本经原文','条目导言','产地','性味','归经','主治','禁忌'].includes(f.label)), cautions=v.fields.filter(f=>f.label==='禁忌');
+    const field=f=>'<div class="shen-field"><b>'+esc(f.label)+'</b>'+p(f.text)+'<small class="muted">'+page(f.bookPage)+'</small></div>';
+    const nav=(all.indexOf(v)>0?'<a class="secondary" href="'+route('shennong',all[all.indexOf(v)-1].id)+'">上一味</a>':'')+(all.indexOf(v)<all.length-1?'<a class="secondary" href="'+route('shennong',all[all.indexOf(v)+1].id)+'">下一味</a>':'');
+    $('main').innerHTML=detailHeading(v.title,badge(v.section+' · '+v.number)+badge('历史讲义','gold')+(v.risk?badge('安全慎读','warn'):''),v.aliases.length?'检索关联：'+v.aliases.join('、'):'按原书名称收录','herb')+
+      block('原书定位',p(v.rawHeading)+p(v.pages.map(page).join('；'))+p('用户上传《讲义-倪海厦人纪系列之神农本草经》 V100415.01。目录中的字形、旧名沿用原书；古今基原与炮制规格须另行核对。'))+
+      block('重要：历史资料并非现代安全标准',p('下列内容是讲义字段的短节录，省略号表示删节。古籍中的无毒、延年、神异或疗效描述均是历史记载，不代表当代证据。不可依据本页自行用药或配制药品。')+(v.risk?p('此条涉及毒性描述或需特殊辨读的材料；尤其不可把古籍“无毒”当作现代安全结论。'):''),'source-note')+
+      (classicalFields.length?block('本经原文 · 节录',classicalFields.map(field).join('')):block('原文情况',p(v.section==='增补'?'该条属于讲义增补，不假称《神农本草经》正文。':'本条未检出独立的【本经原文】标注。')))+
+      (basics.length?block('讲义药性与主治 · 节录',basics.map(field).join('')):'')+
+      (others.length?block('历代医家及倪注 · 节录',others.map(field).join('')):!v.hasAnnotations?block('注释情况',p('原讲义此条主要保留本经记载，未另编现代功效或倪氏解说。')):'')+
+      (v.subentries.length?block('原书附录中的药用部位与相关材料',v.subentries.map(x=>field({label:x.name,text:x.text,bookPage:x.bookPage})).join('')):'')+
+      (v.examples.length?block('原书举例 · 精简转述',v.examples.map(x=>'<div class="shen-field"><b>'+esc(x.source)+'</b>'+p(x.summary)+'<small class="muted">'+page(x.bookPage)+'</small></div>').join('')+p('上述均是讲义中存在的例子或历史记载，不代表疗效已经验证。')):'')+
+      (cautions.length?block('原书禁忌 · 节录',cautions.map(field).join('')):'')+
+      block('原书栏目与留待核对内容',p(v.originalLabels.join('、')||'无独立栏目')+p('为避免误用，未转录古代服用剂量、毒性药炮制步骤及旧方操作方法；原方剂库的183条剂量不受影响。短节录不等于完整讲义。'))+
+      (related.length?block('关联现代药名与本站原方',p('这里只提供名称检索关联，不表示药材身份或炮制品完全一致。')+related.map(n=>rowHerb(H.get(n))).join('')):'')+
+      block('现代安全资料',sources([['香港卫生署 · 朱砂安全使用','https://www.cmro.gov.hk/html/b5/useful_information/public_health/publication/AdverseEvents30.html'],['香港卫生署 · 含乌头类生物碱中药材','https://www.cmro.gov.hk/html/b5/useful_information/public_health/exhibit_boards/The_Safe_Use_of_Chinese_Medicines_Containing_Aconitum_Alkaloids.html'],['美国 NCCIH · 中医药安全概述','https://www.nccih.nih.gov/health/traditional-chinese-medicine-what-you-need-to-know']]))+
+      '<div class="inline-actions">'+nav+'<a class="secondary" href="#shennong">返回本草经索引</a></div>'+noteBlock('shennong:'+v.id)+footer();
   }
-
   function shennongTheoryDetail(){
     const data=ST?.items||[];
     topbar('药性总义','shennong');
     $('main').innerHTML='<div class="detail-hero"><div class="eyebrow">倪注《神农本草经》· 基础理论</div><h2>药性总义</h2><p>从药味、药色、气味厚薄到脏腑补泻与配伍关系，建立阅读单味药和分析方剂的共同框架。</p></div>'+
-      block('资料说明',p('本节在讲义中注明参考清·汪讱庵《本草备要》。以下为根据讲义内容重新组织的学习性摘要，不是原文逐字转录。原书定位：PDF第7—8页，书内页码2—3。'))+
-      data.map(x=>block(x.title,p(x.core)+'<p><strong>记忆提要：</strong>'+esc(x.memory)+'</p><p><strong>讲义思路举例：</strong>'+esc(x.example)+'</p><p><strong>辨读提醒：</strong>'+esc(x.caution)+'</p><p class="doctor">来源定位：'+esc(x.source)+' · '+esc(ST.meta.source)+'</p>')).join('')+
+      block('资料说明',p('本节在讲义中注明参考清·汪讱庵《本草备要》。以下为根据讲义内容重新组织的学习性摘要，不是原文逐字转录。原书定位：PDF第17—18页，书内页码2—3。'))+
+      data.map(x=>block(x.title,p(x.core)+'<p><strong>记忆提要：</strong>'+esc(x.memory)+'</p><p><strong>原书举例 / 本站学习例（见下文标注）：</strong>'+esc(x.example)+'</p><p><strong>辨读提醒：</strong>'+esc(x.caution)+'</p><p class="doctor">来源定位：'+esc(x.source)+' · '+esc(ST.meta.source)+'</p>')).join('')+
       block('学习顺序建议',p('先记五味与五脏、五色与经脉，再理解气味厚薄和升降浮沉；随后学习五脏补泻、六淫配味、母子补泻，最后用药物配伍关系回看具体方剂。'))+
       '<div class="quick-links"><a href="'+route('shennong')+'">返回本草经索引</a><a href="'+route('formula')+'">用方剂检验配伍理解</a></div>'+footer();
   }
@@ -272,11 +293,11 @@
     else if(['herb','formula','oncology','medicine'].includes(section)){
       if(!current.id)browse(section);else if(section==='herb')herbDetail(current.id);else if(section==='formula')formulaDetail(current.id);else if(section==='oncology')expertDetail(current.id);else medicineDetail(current.id);
     }else missing();
-    document.title=(current.id?(section==='formula'?fm.get(current.id)?.title:section==='herb'?current.id:section==='oncology'?X.experts.find(x=>x.id===current.id)?.name:X.medicines.find(x=>x.id===current.id)?.name)||'方药研习':'方药研习')+'｜中药 · 方剂 · 中医肿瘤 · 中成药';
+    document.title=(current.id?(section==='formula'?fm.get(current.id)?.title:section==='herb'?current.id:section==='shennong'?(SF?.entries.find(e=>e.id===current.id)?.title||'药性总义'):section==='oncology'?X.experts.find(x=>x.id===current.id)?.name:X.medicines.find(x=>x.id===current.id)?.name)||'方药研习':'方药研习')+'｜中药 · 方剂 · 中医肿瘤 · 中成药';
     window.scrollTo(0,0);
   }
   function exportBackup(){const data={app:'方药研习',version:2,date:new Date().toISOString(),favorites:fav,bookmarks,notes,fsrs:read('tcm-daily-fsrs6-v1',{})};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='方药研习_本机备份_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('已导出本机备份');}
-  async function importBackup(ev){const file=ev.target.files[0];if(!file)return;try{if(file.size>2000000)throw Error();const d=JSON.parse(await file.text());if(d.app!=='方药研习'||d.version!==2||!Array.isArray(d.favorites)||!Array.isArray(d.bookmarks)||!d.notes||typeof d.notes!=='object'||Array.isArray(d.notes))throw Error();fav=unique([...fav,...d.favorites.filter(x=>Number.isInteger(x)&&fm.has(String(x)))]);bookmarks=unique([...bookmarks,...d.bookmarks.filter(x=>typeof x==='string'&&/^(herb|oncology|medicine):/.test(x)&&x.length<200)]);for(const [k,v] of Object.entries(d.notes)){if(/^(formula|herb|oncology|medicine):/.test(k)&&typeof v==='string'&&v.length<20000&&!Object.hasOwn(notes,k))notes[k]=v;}const ok=write('tcm-fav-v1',fav)&write('tcm-bookmarks-v2',bookmarks)&write('tcm-notes-v2',notes);if(ok)toast('备份已合并，现有笔记保留');}catch{toast('未导入：文件格式不符或超过大小限制');}ev.target.value='';}
+  async function importBackup(ev){const file=ev.target.files[0];if(!file)return;try{if(file.size>2000000)throw Error();const d=JSON.parse(await file.text());if(d.app!=='方药研习'||d.version!==2||!Array.isArray(d.favorites)||!Array.isArray(d.bookmarks)||!d.notes||typeof d.notes!=='object'||Array.isArray(d.notes))throw Error();fav=unique([...fav,...d.favorites.filter(x=>Number.isInteger(x)&&fm.has(String(x)))]);bookmarks=unique([...bookmarks,...d.bookmarks.filter(x=>typeof x==='string'&&/^(herb|oncology|medicine|shennong):/.test(x)&&x.length<200)]);for(const [k,v] of Object.entries(d.notes)){if(/^(formula|herb|oncology|medicine|shennong):/.test(k)&&typeof v==='string'&&v.length<20000&&!Object.hasOwn(notes,k))notes[k]=v;}const ok=write('tcm-fav-v1',fav)&write('tcm-bookmarks-v2',bookmarks)&write('tcm-notes-v2',notes);if(ok)toast('备份已合并，现有笔记保留');}catch{toast('未导入：文件格式不符或超过大小限制');}ev.target.value='';}
   document.addEventListener('click',async ev=>{
     const b=ev.target.closest('[data-toggle-theme],[data-save],[data-mode],[data-category],[data-clear],[data-more],[data-cover],[data-copy-song],[data-export]');if(!b)return;
     if(b.hasAttribute('data-toggle-theme')){theme=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;write('tcm-theme-v2',theme);b.innerHTML=icon(theme==='dark'?'sun':'moon');document.querySelector('meta[name="theme-color"]').content=theme==='dark'?'#1c1d1c':'#f4f3ee';}
@@ -296,6 +317,7 @@
   window.addEventListener('hashchange',navigate);
   window.addEventListener('storage',ev=>{if(ev.key==='tcm-fav-v1'){const v=read(ev.key,[]);fav=Array.isArray(v)?v:[];}if(ev.key==='tcm-notes-v2'){const v=read(ev.key,{});notes=v&&typeof v==='object'&&!Array.isArray(v)?v:{};}if(ev.key==='tcm-bookmarks-v2'){const v=read(ev.key,[]);bookmarks=Array.isArray(v)?v:[];}});
   // Expose only immutable diagnostics for functional tests; no private notes.
-  window.TCM_DIAGNOSTICS=Object.freeze({formulas:F.length,herbs:H.size,experts:X.experts.length,medicines:X.medicines.length,flagged:F.filter(f=>f.flagged).map(f=>f.id),parsedItems:F.reduce((n,f)=>n+f.items.length,0)});
+  window.TCM_DIAGNOSTICS=Object.freeze({formulas:F.length,herbs:H.size,shennong:SF?.entries.length||0,experts:X.experts.length,medicines:X.medicines.length,flagged:F.filter(f=>f.flagged).map(f=>f.id),parsedItems:F.reduce((n,f)=>n+f.items.length,0)});
   navigate();
 })();
+

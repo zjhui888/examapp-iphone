@@ -6,9 +6,9 @@ const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'../..');
 const server=process.env.TCM_TEST_URL?null:require('node:http').createServer((req,res)=>{let p=path.join(root,decodeURIComponent(new URL(req.url,BASE).pathname));if(p.endsWith('/'))p+='index.html';if(!p.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}try{const data=fs.readFileSync(p);res.setHeader('Content-Type',p.endsWith('.js')?'application/javascript':p.endsWith('.css')?'text/css':p.endsWith('.svg')?'image/svg+xml':'text/html');res.end(data);}catch{res.writeHead(404);res.end();}});
 const errors=[];
-const vc=new VirtualConsole();vc.on('jsdomError',e=>{if(!/Not implemented: (window.scrollTo|navigation)/.test(e.message))errors.push(e.message);});
+const vc=new VirtualConsole();vc.on('jsdomError',e=>{if(!/Not implemented: (window.scrollTo|navigation)/.test(e.message))errors.push(e.message);console.error(e.message,e.detail?.stack||'');});
 async function load(url=BASE){const dom=await JSDOM.fromURL(url,{resources:'usable',runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){w.scrollTo=()=>{};w.alert=()=>{};w.matchMedia=()=>({matches:false,addListener(){},removeListener(){}});}});await new Promise((resolve,reject)=>{if(dom.window.document.readyState==='complete')return resolve();dom.window.addEventListener('load',resolve);setTimeout(()=>reject(Error('load timeout')),10000).unref();});return dom;}
-async function go(w,path){w.location.hash=path;await new Promise(r=>setTimeout(r,5));}
+async function go(w,path){w.location.hash=path;await new Promise(r=>setTimeout(r,25));}
 function input(w,text){const s=w.document.getElementById('search');s.value=text;s.dispatchEvent(new w.Event('input',{bubbles:true}));}
 (async()=>{
  if(server)await new Promise(r=>server.listen(8765,'127.0.0.1',r));
@@ -38,6 +38,32 @@ function input(w,text){const s=w.document.getElementById('search');s.value=text;
  doc.querySelector('[data-mode="original"]').click();assert.match(doc.getElementById('resultCount').textContent,/5 条/);
  await go(w,'medicine');assert.match(doc.getElementById('resultCount').textContent,/13 条/);input(w,'白土苓');assert.match(doc.querySelector('#results').textContent,/复方苦参注射液/);
  await go(w,'medicine/m-feiliuping');assert.match(doc.querySelector('main').textContent,/院内制剂/);assert.match(doc.querySelector('main').textContent,/仅限广安门/);
+ // Full original-book index, each stable ID and its page anchors.
+ await go(w,'shennong');assert.match(doc.getElementById('shenCount').textContent,/385/);
+ const all=w.TCM_SHENNONG_FULL.entries;
+ assert.equal(all.length,385);assert.equal(new Set(all.map(x=>x.id)).size,385);
+ for(const [cat,n] of [['上经',142],['中经',112],['下经',103],['增补',28]]){
+   doc.querySelector('[data-shen-cat="'+cat+'"]').click();
+   assert.match(doc.getElementById('shenCount').textContent,new RegExp('^'+n+' 条'));
+ }
+ doc.getElementById('shenClear').click();
+ const sh=doc.getElementById('shenSearch');sh.value='黄芪';sh.dispatchEvent(new w.Event('input',{bubbles:true}));
+ assert.ok(doc.querySelector('#shenResults a[href="#shennong/main-58"]'));
+ await go(w,'shennong/main-58');assert.match(doc.querySelector('main').textContent,/黄耆/);
+ doc.querySelector('[data-save]').click();assert.ok(JSON.parse(w.localStorage.getItem('tcm-bookmarks-v2')).includes('shennong:main-58'));
+ await go(w,'favorites');assert.match(doc.querySelector('main').textContent,/黄耆/);
+ await go(w,'shennong/theory');assert.match(doc.querySelector('main').textContent,/PDF第17—18页/);assert.match(doc.querySelector('main').textContent,/炮制/);
+ for(const e of all){
+   assert.ok(e.pages.length&&e.pages.every(p=>p>=4&&p<=129));
+   assert.ok(e.fields.every(f=>e.pages.includes(f.bookPage)));
+   assert.ok(e.examples.every(f=>e.pages.includes(f.bookPage)));
+   await go(w,'shennong/'+e.id);
+   assert.ok(doc.querySelector('main').textContent.includes(e.rawHeading),e.id);
+   assert.ok(doc.querySelector('main').textContent.includes('PDF 第 '+(e.pages[0]+15)+' 页'),e.id);
+ }
+ await go(w,'shennong/supp-28');assert.match(doc.querySelector('main').textContent,/黄土汤/);assert.match(doc.querySelector('main').textContent,/PDF 第 144 页/);
+ await go(w,'herb');input(w,'朱砂');assert.ok(doc.querySelector('#results a[href="#shennong/main-1"]'));
+ console.log('PASS: all 385 source entries, four source sections, duplicate names, original page anchors, linked search, favorites and theory.');
  // Every formula must render its complete, unchanged source string.
  for(const f of w.TCM_DATA){await go(w,'formula/'+f.id);assert.equal(doc.querySelector('.raw-dose').textContent,'原录全文：'+f.dose,'dose mismatch: '+f.id);assert.ok(doc.querySelectorAll('.dose-chip').length>0,'no parsed items: '+f.id);}
  assert.equal(JSON.stringify(w.TCM_DATA.map(f=>({id:f.id,name:f.name,dose:f.dose,source:f.source}))),original);
