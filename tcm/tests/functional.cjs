@@ -34,6 +34,12 @@ function input(w,text){const s=w.document.getElementById('search');s.value=text;
  for(const e of w.TCM_TANGTOU.entries){assert.ok(e.song&&e.effect&&e.indications,e.id);if(e.parent)assert.ok(w.TCM_TANGTOU.entries.some(x=>x.id===e.parent));}
  await go(w,'formula/158');assert.match(doc.querySelector('main').textContent,/10（原录未标单位）/);
  await go(w,'formula/131');assert.match(doc.querySelector('main').textContent,/方名与组成不符|方名与组成明显不符/);assert.equal(doc.querySelector('a[href="study.html#f131"]'),null);
+ await go(w,'lectures');assert.equal(w.TCM_DIAGNOSTICS.lectures,24);assert.equal(w.TCM_DIAGNOSTICS.lecturePages,65);assert.match(doc.getElementById('resultCount').textContent,/24 条/);
+ assert.equal(doc.querySelectorAll('#results .row').length,24);
+ doc.querySelector('[data-category="2026年"]').click();assert.match(doc.getElementById('resultCount').textContent,/12 条/);input(w,'泽漆牡蛎散');assert.ok(doc.querySelector('#results a[href="#lectures/2026-01"]'));
+ for(const e of w.TCM_ONCOLOGY_LECTURES.entries){await go(w,'lectures/'+e.id);assert.equal(doc.querySelectorAll('.lecture-page').length,e.pages.length);assert.deepEqual(Array.from(doc.querySelectorAll('.lecture-paragraph'),el=>el.textContent),Array.from(e.pages.flatMap(pg=>pg.paragraphs)));assert.ok(doc.querySelector('a[download]'));}
+ doc.querySelector('[data-save]').click();await go(w,'favorites');assert.ok(doc.querySelector('a[href="#lectures/2026-12"]'));
+ await go(w,'oncology');assert.ok(doc.querySelector('a[href="#lectures"]'));input(w,'泽漆牡蛎散');assert.ok(doc.querySelector('#results a[href="#lectures/2026-01"]'));doc.querySelector('[data-clear]').click();
  await go(w,'oncology');assert.match(doc.getElementById('resultCount').textContent,/6 条/);
  input(w,'刘鲁明');assert.match(doc.querySelector('#results').textContent,/清胰化积/);
  await go(w,'oncology/qyhj2020');assert.match(doc.querySelector('main').textContent,/七味版本/);assert.match(doc.querySelector('main').textContent,/不能|临床适用性/);

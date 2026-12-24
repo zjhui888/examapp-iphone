@@ -22,3 +22,6 @@ main{max-width:1000px;margin:auto;padding:17px 24px calc(115px + env(safe-area-i
 .shen-field b{display:block;font-size:13px;color:var(--accent);margin-bottom:5px}
 .shen-field small{display:block;font-size:11px;margin-top:4px}
 .shen-field p{overflow-wrap:anywhere}
+
+/* Yearly oncology lectures: readable, reflowed source text. */
+.lecture-entry{border-color:var(--line)}.lecture-documents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}.lecture-document{margin:0;padding:16px}.lecture-document h3{font-size:15px}.lecture-document .secondary{font-size:12px}.lecture-page .lecture-paragraph{font-size:16px;line-height:2;text-indent:2em;white-space:pre-wrap;word-break:break-word}.lecture-page-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;border-bottom:1px solid var(--line);padding-bottom:10px}.lecture-page-top h3{margin:0}.lecture-page-top .secondary{font-size:11px;padding:6px 9px;white-space:nowrap}.lecture-pagination{justify-content:center}@media(max-width:620px){.lecture-document{padding:12px}.lecture-page .lecture-paragraph{font-size:15px;line-height:1.95}.lecture-page-top h3{font-size:14px}.lecture-page{padding:16px}}
