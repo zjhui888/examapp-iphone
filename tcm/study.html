@@ -23,9 +23,10 @@ header{background:#24362b}header small,header .muted{color:#b7c7b4}nav,.panel,.c
 <div class="panel"><h3>方剂对照工作台</h3><p class="muted">独立比较原文药物与剂量；不合并、不累加。重复药物、毒性药及特殊煎服提示仅供人工审查。</p><div id="compare"></div><label>手工研习笔记<textarea id="notes" placeholder="记录配伍思路、疑点、需导师核实的加减与剂量"></textarea></label><button id="clearCompare">清空对照</button></div>
 <div class="panel"><h3>安全核对清单</h3><p>证候是否完整？是否有妊娠、儿童、高龄、肝肾功能异常、心律失常、出血风险？药物是否有重复、炮制混淆、相互作用？是否区分内服外用？是否已由有资质的医师及药师核对药典、处方和煎法？</p><p class="warn">突发偏瘫、胸痛、呼吸困难、意识改变、大量出血、化疗后发热等应及时急诊评估，不等待中药组方。</p></div></section>
 <section id="about" class="hide"><div class="panel"><h2>资料来源与版本</h2><p>文档一《老师常用方剂合集》157条；文档二《新建 DOC 文档 (3)》26条。保留同名异量版本；新增方归入最接近的原15类。文档二方歌为补充背诵整理，部分为通行歌诀，部分新编，未逐一核定版本。</p><p>方解：文档一保留速记及病机功用；常用方补充教学性配伍解释；其余条目为原文及成分功效索引，待逐方核实。文档二补充简要方解。</p><p>古籍：<a target="_blank" rel="noopener" href="https://zh.wikisource.org/zh-hans/本草纲目">《本草纲目》维基文库点校本目录</a>。已核短引文注明章节；其他药名提供检索入口，不能视为原文已经核实。</p><p>现代资料：<a target="_blank" rel="noopener" href="https://library.hkbu.edu.hk/electronic/libdbs/mmd/index.html">香港浸会大学中药材图像数据库</a> · <a target="_blank" rel="noopener" href="https://library.hkbu.edu.hk/electronic/libdbs/cmfid/index.html">中药方剂图像数据库</a>。本页现代功效为学习摘要，非逐条数据库引文；应核对现行《中国药典》及正规教材。</p><p>隐私：病例仅在当前页面内存中保留，关闭即丢失；收藏方剂编号及背诵进度可存于本机浏览器。无病例数据传输。适用于 iOS Safari 与 Android Chrome 等现代浏览器。</p></div></section>
-</main><footer>方药研习库 · 教学版 / 不用于自动诊疗</footer><script src="formulas.js"></script><script src="shennong.js?v=20261220-1"></script><script src="learning-data.js?v=20261223-1"></script><script>
+</main><footer>方药研习库 · 教学版 / 不用于自动诊疗</footer><script src="formulas.js"></script><script src="shennong.js?v=20261220-1"></script><script src="learning-data.js?v=20261223-1"></script><script src="formula-updates.js?v=20261224-1"></script><script>
 // Mnemonics are a display overlay. Original dose strings are unchanged.
-window.TCM_DATA.forEach(f=>{const l=window.TCM_LEARNING;if(l.custom[f.id]){f.song=l.custom[f.id];f.songNote='本站新编组成记忆歌（非古籍原文）。'+(l.notes[f.id]||'');}else{f.songNote='原站整理记忆歌（非核定古籍原文）。'+(l.notes[f.id]||'');}});
+window.TCM_DATA.push(...window.TCM_FORMULA_UPDATES.extra);
+window.TCM_DATA.forEach(f=>{const u=window.TCM_FORMULA_UPDATES,l=window.TCM_LEARNING; f.effect=u.clinical[f.id][0];f.indications=u.clinical[f.id][1];if(u.word[f.id]){f.song=u.word[f.id].song;f.songNote="用户Word口试歌诀原文；如与原录组成有别，保留原录剂量。"+(l.notes[f.id]||"");return;}if(l.custom[f.id]){f.song=l.custom[f.id];f.songNote='本站新编组成记忆歌（非古籍原文）。'+(l.notes[f.id]||'');}else{f.songNote='原站整理记忆歌（非核定古籍原文）。'+(l.notes[f.id]||'');}});
 </script><script>
 "use strict";
 const F=window.TCM_DATA||[], $=x=>document.getElementById(x), E=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])), esc=E;
@@ -48,7 +49,7 @@ F.forEach(f=>f.items=parse(f));const H=new Map();F.forEach(f=>f.items.forEach(i=
 const cats=[...new Set(F.map(f=>f.cat))];$("stats").innerHTML='<span>'+F.length+' 条方剂记录</span><span>'+cats.length+' 类功效</span><span>'+H.size+' 个原文药名</span>';
 $("cat").innerHTML+=[...cats].map(c=>'<option>'+E(c)+'</option>').join("");
 function tab(t){document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hide",s.id!==t));document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));if(t==="formula")renderFormula();if(t==="herb")renderHerb();if(t==="dose")renderDose();if(t==="study"){renderStudy();renderCompare()}window.scrollTo(0,0)}
-function formMatch(f,q){return !q||[f.name,f.song,f.detail,f.dose,f.cat,...f.items.map(i=>base(i.name))].join(" ").includes(q)}
+function formMatch(f,q){return !q||[f.name,f.song,f.detail,f.effect,f.indications,f.dose,f.cat,...f.items.map(i=>base(i.name))].join(" ").includes(q)}
 const risk=/附子|黑顺片|乌头|细辛|麻黄|大黄|甘遂|大戟|牵牛|全蝎|蜈蚣|马钱子|水蛭|半夏|南星|朱砂|雄黄|巴豆|杏仁|吴茱萸|川楝|补骨脂|关木通|广防己/;
 function safety(f){const w=f.items.filter(i=>risk.test(i.name));return (f.cat==="外治专方"?"外用方：严禁误作内服。 ":"")+(w.length?"关注药物："+[...new Set(w.map(i=>i.name))].join("、")+"；需核对炮制、毒性、剂量及禁忌。":"")}
 function drugLink(i){return '<button data-herb="'+E(i.name)+'">'+E(i.name)+' '+E(i.dose)+'</button>'}
@@ -98,7 +99,7 @@ function fcSong(f){return String(f.song||"原文未提供方歌").match(/[^，�
 function fcDoseHTML(f){return '<div class="fc-doses">'+f.items.map(i=>'<button class="fc-drug" data-herb="'+E(i.name)+'"><span>'+E(i.name)+'</span><b>'+E(i.dose)+'</b></button>').join("")+'</div><p class="fc-original"><b>原文核对：</b>'+E(f.dose)+'</p>'}
 function fcAnswer(f){
  const exp=f.source==="文档二"?f.detail:explanations[f.name]||explanations[f.name.replace(/（.*$/,"")];
- return '<div class="fc-answer"><h4>方歌</h4><div class="fc-song">'+fcSong(f)+'</div>'+(f.songNote?'<small>'+E(f.songNote)+'</small>':'')+(fcStage===1?'<button class="primary fc-reveal" data-fc-action="reveal">核对中药组成及剂量</button>':'<h4>原方组成及剂量 <small>点击药名查本草</small></h4>'+fcDoseHTML(f)+'<details><summary>功用与方解</summary><p>'+E(f.detail||"原文未单列病机功用。")+'</p>'+(exp?'<p><b>配伍解释：</b>'+E(exp)+'</p>':'<p class="muted">独立方解待逐方核实。</p>')+'<p>'+f.items.map(i=>modern[base(i.name)]?E(i.name)+"："+E(modern[base(i.name)]):"").filter(Boolean).join("<br>")+'</p></details>'+(safety(f)?'<p class="warn">'+E(safety(f))+'</p>':'')+'<button data-compare="'+f.id+'" class="fc-compare">加入方剂对照</button>')+'</div>';
+ return '<div class="fc-answer"><h4>方歌</h4><div class="fc-song">'+fcSong(f)+'</div>'+(f.songNote?'<small>'+E(f.songNote)+'</small>':'')+(fcStage===1?'<button class="primary fc-reveal" data-fc-action="reveal">核对中药组成及剂量</button>':'<h4>原方组成及剂量 <small>点击药名查本草</small></h4>'+fcDoseHTML(f)+'<h4>功效</h4><p>'+E(f.effect)+'</p><h4>主治</h4><p>'+E(f.indications)+'</p><details><summary>原录与方解</summary><p>'+E(f.detail||"原文未单列病机功用。")+'</p>'+(exp?'<p><b>配伍解释：</b>'+E(exp)+'</p>':'<p class="muted">独立方解待逐方核实。</p>')+'<p>'+f.items.map(i=>modern[base(i.name)]?E(i.name)+"："+E(modern[base(i.name)]):"").filter(Boolean).join("<br>")+'</p></details>'+(safety(f)?'<p class="warn">'+E(safety(f))+'</p>':'')+'<button data-compare="'+f.id+'" class="fc-compare">加入方剂对照</button>')+'</div>';
 }
 function fcCard(f,practice,position){
  const rec=fcStore.records[f.id],now=Date.now();

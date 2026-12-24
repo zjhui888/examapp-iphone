@@ -13,15 +13,15 @@ function input(w,text){const s=w.document.getElementById('search');s.value=text;
 (async()=>{
  if(server)await new Promise(r=>server.listen(8765,'127.0.0.1',r));
  const d=await load(),w=d.window,doc=w.document;
- assert.equal(w.TCM_DIAGNOSTICS.formulas,183);assert.ok(w.TCM_DIAGNOSTICS.herbs>150);
+ assert.equal(w.TCM_DIAGNOSTICS.formulas,184);assert.ok(w.TCM_DIAGNOSTICS.herbs>150);
  const original=JSON.stringify(w.TCM_DATA.map(f=>({id:f.id,name:f.name,dose:f.dose,source:f.source})));
  assert.equal(doc.querySelectorAll('.module-card').length,4);
  assert.equal(doc.querySelectorAll('.bottom-nav a').length,5);
- await go(w,'formula');assert.match(doc.getElementById('resultCount').textContent,/183/);
+ await go(w,'formula');assert.match(doc.getElementById('resultCount').textContent,/184/);
  input(w,'桂枝汤');assert.ok(doc.querySelector('#results a[href="#formula/8"]'));
  input(w,'不存在的方剂');assert.match(doc.getElementById('results').textContent,/暂未找到/);
- doc.querySelector('[data-clear]').click();assert.match(doc.getElementById('resultCount').textContent,/183/);
- await go(w,'formula/8');assert.match(doc.querySelector('main').textContent,/经典原歌/);assert.match(doc.querySelector('main').textContent,/桂枝 10g/);
+ doc.querySelector('[data-clear]').click();assert.match(doc.getElementById('resultCount').textContent,/184/);
+ await go(w,'formula/8');assert.match(doc.querySelector('main').textContent,/Word 口试歌诀/);assert.match(doc.querySelector('main').textContent,/桂枝 10g/);
  assert.equal(doc.querySelectorAll('.dose-chip').length,5);
  doc.querySelector('[data-save]').click();assert.ok(JSON.parse(w.localStorage.getItem('tcm-fav-v1')).includes(8));
  const n=doc.getElementById('personalNote');n.value='<img src=x onerror=alert(1)> 方歌笔记';n.dispatchEvent(new w.Event('input',{bubbles:true}));
@@ -29,8 +29,11 @@ function input(w,text){const s=w.document.getElementById('search');s.value=text;
  await go(w,'favorites');assert.match(doc.querySelector('main').textContent,/桂枝汤/);
  await go(w,'herb/薄荷');assert.match(doc.querySelector('main').textContent,/3～6g/);assert.match(doc.querySelector('main').textContent,/肺、肝经/);
  await go(w,'herb');input(w,'麦门冬');assert.match(doc.querySelector('#results').textContent,/麦冬/);
+ await go(w,'formula/184');assert.match(doc.querySelector('main').textContent,/玉液汤/);assert.match(doc.querySelector('.raw-dose').textContent,/葛根 5g/);assert.match(doc.querySelector('main').textContent,/益气生津/);
+ await go(w,'tangtou');assert.match(doc.getElementById('resultCount').textContent,/288/);input(w,'四君子汤');assert.ok(doc.querySelector('#results a[href="#tangtou/1-1"]'));await go(w,'tangtou/1-1');assert.match(doc.querySelector('main').textContent,/六君子汤/);assert.match(doc.querySelector('main').textContent,/主治/);
+ for(const e of w.TCM_TANGTOU.entries){assert.ok(e.song&&e.effect&&e.indications,e.id);if(e.parent)assert.ok(w.TCM_TANGTOU.entries.some(x=>x.id===e.parent));}
  await go(w,'formula/158');assert.match(doc.querySelector('main').textContent,/10（原录未标单位）/);
- await go(w,'formula/131');assert.match(doc.querySelector('main').textContent,/方名与组成明显不符/);assert.equal(doc.querySelector('a[href="study.html#f131"]'),null);
+ await go(w,'formula/131');assert.match(doc.querySelector('main').textContent,/方名与组成不符|方名与组成明显不符/);assert.equal(doc.querySelector('a[href="study.html#f131"]'),null);
  await go(w,'oncology');assert.match(doc.getElementById('resultCount').textContent,/6 条/);
  input(w,'刘鲁明');assert.match(doc.querySelector('#results').textContent,/清胰化积/);
  await go(w,'oncology/qyhj2020');assert.match(doc.querySelector('main').textContent,/七味版本/);assert.match(doc.querySelector('main').textContent,/不能|临床适用性/);
@@ -65,7 +68,7 @@ function input(w,text){const s=w.document.getElementById('search');s.value=text;
  await go(w,'herb');input(w,'朱砂');assert.ok(doc.querySelector('#results a[href="#shennong/main-1"]'));
  console.log('PASS: all 385 source entries, four source sections, duplicate names, original page anchors, linked search, favorites and theory.');
  // Every formula must render its complete, unchanged source string.
- for(const f of w.TCM_DATA){await go(w,'formula/'+f.id);assert.equal(doc.querySelector('.raw-dose').textContent,'原录全文：'+f.dose,'dose mismatch: '+f.id);assert.ok(doc.querySelectorAll('.dose-chip').length>0,'no parsed items: '+f.id);}
+ for(const f of w.TCM_DATA){await go(w,'formula/'+f.id);assert.equal(doc.querySelector('.raw-dose').textContent,'原录全文：'+f.dose,'dose mismatch: '+f.id);assert.ok(doc.querySelectorAll('.dose-chip').length>0,'no parsed items: '+f.id);assert.ok(doc.querySelector('main').textContent.includes(w.TCM_FORMULA_UPDATES.clinical[f.id][0]));assert.ok(doc.querySelector('main').textContent.includes(w.TCM_FORMULA_UPDATES.clinical[f.id][1]));if(w.TCM_FORMULA_UPDATES.word[f.id])assert.equal(doc.querySelector('.song').dataset.originalSong,w.TCM_FORMULA_UPDATES.word[f.id].song);}
  assert.equal(JSON.stringify(w.TCM_DATA.map(f=>({id:f.id,name:f.name,dose:f.dose,source:f.source}))),original);
  await go(w,'about');doc.querySelector('[data-toggle-theme]').click();assert.equal(doc.documentElement.dataset.theme,'light');
  assert.equal(errors.length,0,errors.join('\n'));
