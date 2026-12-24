@@ -30,7 +30,7 @@ function input(w,text){const s=w.document.getElementById('search');s.value=text;
  await go(w,'herb/薄荷');assert.match(doc.querySelector('main').textContent,/3～6g/);assert.match(doc.querySelector('main').textContent,/肺、肝经/);
  await go(w,'herb');input(w,'麦门冬');assert.match(doc.querySelector('#results').textContent,/麦冬/);
  await go(w,'formula/184');assert.match(doc.querySelector('main').textContent,/玉液汤/);assert.match(doc.querySelector('.raw-dose').textContent,/葛根 5g/);assert.match(doc.querySelector('main').textContent,/益气生津/);
- await go(w,'tangtou');assert.match(doc.getElementById('resultCount').textContent,/288/);input(w,'四君子汤');assert.ok(doc.querySelector('#results a[href="#tangtou/1-1"]'));await go(w,'tangtou/1-1');assert.match(doc.querySelector('main').textContent,/六君子汤/);assert.match(doc.querySelector('main').textContent,/主治/);
+ await go(w,'tangtou');assert.match(doc.getElementById('resultCount').textContent,/331/);input(w,'四君子汤');assert.ok(doc.querySelector('#results a[href="#tangtou/1-1"]'));await go(w,'tangtou/1-1');assert.match(doc.querySelector('main').textContent,/六君子汤/);assert.match(doc.querySelector('main').textContent,/主治/);
  for(const e of w.TCM_TANGTOU.entries){assert.ok(e.song&&e.effect&&e.indications,e.id);if(e.parent)assert.ok(w.TCM_TANGTOU.entries.some(x=>x.id===e.parent));}
  await go(w,'formula/158');assert.match(doc.querySelector('main').textContent,/10（原录未标单位）/);
  await go(w,'formula/131');assert.match(doc.querySelector('main').textContent,/方名与组成不符|方名与组成明显不符/);assert.equal(doc.querySelector('a[href="study.html#f131"]'),null);
