@@ -89,17 +89,19 @@
     const tabs=[['home','首页'],['herb','中药'],['formula','方剂'],['oncology','中医肿瘤'],['medicine','中成药']];
     $('bottomNav').innerHTML=tabs.map(([s,n])=>'<a href="'+route(s)+'" class="'+((current.section===s||(s==='herb'&&current.section==='shennong')||(s==='formula'&&current.section==='tangtou')||(s==='oncology'&&current.section==='lectures'))?'active':'')+'"'+((current.section===s||(s==='herb'&&current.section==='shennong')||(s==='formula'&&current.section==='tangtou')||(s==='oncology'&&current.section==='lectures'))?' aria-current="page"':'')+'>'+icon(s)+'<span>'+n+'</span></a>').join('');
   }
-  function footer(){return '<footer class="site-foot">方药研习 · 学而有据，方药有源<br>医学学习资料，须辨证并核对现行说明书。<br><a href="#about">资料与版本</a> · <a href="./case/">处方拆解</a> · <a href="./ocr/">图片转文字</a></footer>';}
+  function footer(){return '<footer class="site-foot">方药研习 · 学而有据，方药有源<br>医学学习资料，须辨证并核对现行说明书。<br><a href="#about">资料与版本</a> · <a href="./case/">处方拆解</a></footer>';}
   function home(){
     topbar();
     const day=Math.floor(Date.now()/86400000),daily=X.herbs[day%X.herbs.length];
     const records=read('tcm-daily-fsrs6-v1',{}).records || {};
+    const today=new Date().toDateString();
+    const reviewed=Object.entries(records).filter(([id,r])=>fm.has(id)&&!fm.get(id).flagged&&new Date(r.lastAt).toDateString()===today).length;
     const learned=Object.keys(records).filter(id=>fm.has(id)&&!fm.get(id).flagged).length;
     const due=Object.entries(records).filter(([id,r])=>fm.has(id)&&!fm.get(id).flagged&&r.due<=Date.now()).length;
     $('main').innerHTML='<div class="home-intro"><b>一药一方，日有所学</b><span>'+new Date().toLocaleDateString('zh-CN',{month:'long',day:'numeric'})+' · 研习手记</span></div>'+
       '<article class="hero"><div class="hero-content"><div class="eyebrow">今日一药 / DAILY HERB</div><h2>'+esc(daily[0])+'<span class="seal">中药</span></h2><p class="hero-meta">'+esc(daily[2])+' · 归'+esc(daily[3])+'</p><p class="hero-effect">'+esc(daily[5])+'</p><a href="'+route('herb',daily[0])+'">查看详情 '+icon('chevron')+'</a></div><span class="hero-foot">本草意象 · 插画非鉴药图</span></article>'+
       '<div class="modules">'+[['herb','中药','385 条本经讲义 · 现代索引'],['formula','方剂','184 条原录及玉液汤 · 汤头专栏'],['oncology','中医肿瘤','24期系列讲义 · 名医经验'],['medicine','中成药',X.medicines.length+' 条制剂资料']].map(([s,n,d])=>'<a class="module-card" href="'+route(s)+'"><span class="icon-disc">'+icon(s)+'</span><b>'+n+'</b><small>'+d+'</small></a>').join('')+'</div>'+
-      '<div class="home-two"><article class="study-card"><span class="eyebrow">温 故 知 新</span><h3>把方歌，记进心里</h3><p>先回想，再翻看；原歌与本站药味分开核对。</p><div class="daily-stats"><div><b>'+learned+'</b><small>已学方剂</small></div><div><b>'+due+'</b><small>到期复习</small></div><div><b>'+fav.length+'</b><small>收藏方剂</small></div></div><a class="primary" href="study.html">开始每日背诵 '+icon('chevron')+'</a></article><div class="quick-links"><a href="#favorites">'+icon('star')+'我的收藏</a><a href="#notes">'+icon('note')+'研习笔记</a><a href="./case/">'+icon('formula')+'处方拆解</a><a href="./ocr/">'+icon('camera')+'图片转文字</a></div></div>'+
+      '<div class="home-two"><article class="study-card"><span class="eyebrow">温 故 知 新</span><h3>把方歌，记进心里</h3><p>先回想，再翻看；原歌与本站药味分开核对。</p><div class="daily-stats"><div><b>'+learned+'</b><small>已学方剂</small></div><div><b>'+due+'</b><small>到期复习</small></div><div><b>'+fav.length+'</b><small>收藏方剂</small></div></div><a class="primary" href="study.html">开始每日背诵 '+icon('chevron')+'</a></article><div class="quick-links"><a href="#favorites">'+icon('star')+'我的收藏</a><a href="#notes">'+icon('note')+'研习笔记</a><a href="./case/">'+icon('formula')+'处方拆解</a><a href="study.html#today-review">'+icon('clock')+'今日回顾 · '+reviewed+'方</a></div></div>'+
       '<div class="section-heading"><h2>从经典，到临床思路</h2><a class="text-link" href="#oncology">进入肿瘤研习 ›</a></div>'+rowFormula(fm.get('8'))+
       '<div class="quote">熟读而精思 · 博学而审问</div>'+footer();
   }
@@ -241,7 +243,7 @@
       block('方歌版本',p('口试Word优先：82条同名或明确别名记录采用文档歌诀（按去标点及空白比较，78条与此前首选记忆歌有差异，4条相同），其余保持既有显示。独立汤头歌诀专栏收录二十门202首主歌及125条附方、异名及版本索引、4条附录。电子古本存在异文；附方、同名异方、异名和古代治法独立列项，未独立命名的加减需参照原注。')+p('《汤头歌诀白话解》有多种编者和版次。本次没有把网络上未核定版次的内容标作某版书籍原文，也未复制现代白话注释。古歌可能包含古药名、药引或附方，本站组成仍以原录表为准。')+sources([['汪昂《汤头歌诀》古籍目录','https://zh.wikisource.org/zh-hans/湯頭歌訣']]))+
       block('中药资料',p('常见药新增性味、归经、主治、注意与来源摘要；其他药名保留原站功效及配伍索引，未核实字段明示待核。首页植物为装饰插画，不作药材鉴定。')+sources([['香港浸会大学 · 中药材图像数据库','https://library.hkbu.edu.hk/electronic/libdbs/mmd/index.html'],['香港浸会大学 · 中药方剂图像数据库','https://library.hkbu.edu.hk/electronic/libdbs/cmfid/index.html']]))+
       block('中医肿瘤资料',p('新增用户上传的2025年、2026年中医肿瘤系列讲义，24期65页全文，按原页索引并附完整原PDF，讲义观点不等同现代医学证据。')+p('每个条目列医家、文章或机构、版本、药味、研究类型和链接。仅原文给出的剂量才展示，不反推实验剂量；现代方未载原歌时明确说明，新歌均为本站学习用。')+p('名医成果制剂与汤剂经验方分开；医院制剂注明限定机构，不能当作通用上市中成药。'))+
-      block('背诵与旧功能','<div class="tools"><a class="secondary" href="study.html">每日背诵 / FSRS复习</a><a class="secondary" href="study.html#tools-dose">原文剂量索引</a><a class="secondary" href="study.html#tools-study">方剂对照</a><a class="secondary" href="./case/">处方拆解</a><a class="secondary" href="./ocr/">图片转文字</a></div>')+
+      block('背诵与旧功能','<div class="tools"><a class="secondary" href="study.html">每日背诵 / FSRS复习</a><a class="secondary" href="study.html#tools-dose">原文剂量索引</a><a class="secondary" href="study.html#tools-study">方剂对照</a><a class="secondary" href="./case/">处方拆解</a><a class="secondary" href="study.html#today-review">今日背诵回顾</a></div>')+
       block('本机数据与备份',p('方剂收藏沿用tcm-fav-v1，背诵进度沿用原站FSRS记录。新的收藏、主题和笔记仅存当前浏览器，不上传病例，不自动跨设备同步。')+'<div class="tools"><button class="secondary" data-export>导出备份</button><label class="secondary" for="importBackup" style="cursor:pointer">导入备份</label><input hidden type="file" id="importBackup" accept="application/json,.json"></div><p class="small muted">导入只补入新条目；同一笔记保留当前内容，背诵进度不被导入覆盖。</p>')+footer();
     $('importBackup').onchange=importBackup;
   }

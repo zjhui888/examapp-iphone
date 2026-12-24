@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'../..');
 const server=process.env.TCM_TEST_URL?null:require('node:http').createServer((req,res)=>{let p=path.join(root,decodeURIComponent(new URL(req.url,BASE).pathname));if(p.endsWith('/'))p+='index.html';if(!p.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}try{const data=fs.readFileSync(p);res.setHeader('Content-Type',p.endsWith('.js')?'application/javascript':p.endsWith('.css')?'text/css':p.endsWith('.svg')?'image/svg+xml':'text/html');res.end(data);}catch{res.writeHead(404);res.end();}});
 const errors=[];
 const vc=new VirtualConsole();vc.on('jsdomError',e=>{if(!/Not implemented: (window.scrollTo|navigation)/.test(e.message))errors.push(e.message);console.error(e.message,e.detail?.stack||'');});
-async function load(url=BASE){const dom=await JSDOM.fromURL(url,{resources:'usable',runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){w.scrollTo=()=>{};w.alert=()=>{};w.matchMedia=()=>({matches:false,addListener(){},removeListener(){}});}});await new Promise((resolve,reject)=>{if(dom.window.document.readyState==='complete')return resolve();dom.window.addEventListener('load',resolve);setTimeout(()=>reject(Error('load timeout')),10000).unref();});return dom;}
+async function load(url=BASE,seed){const dom=await JSDOM.fromURL(url,{resources:'usable',runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){if(seed)w.localStorage.setItem('tcm-daily-fsrs6-v1',JSON.stringify(seed));w.scrollTo=()=>{};w.alert=()=>{};w.matchMedia=()=>({matches:false,addListener(){},removeListener(){}});}});await new Promise((resolve,reject)=>{if(dom.window.document.readyState==='complete')return resolve();dom.window.addEventListener('load',resolve);setTimeout(()=>reject(Error('load timeout')),10000).unref();});return dom;}
 async function go(w,path){w.location.hash=path;await new Promise(r=>setTimeout(r,25));}
 function input(w,text){const s=w.document.getElementById('search');s.value=text;s.dispatchEvent(new w.Event('input',{bubbles:true}));}
 (async()=>{
@@ -15,7 +15,7 @@ function input(w,text){const s=w.document.getElementById('search');s.value=text;
  const d=await load(),w=d.window,doc=w.document;
  assert.equal(w.TCM_DIAGNOSTICS.formulas,184);assert.ok(w.TCM_DIAGNOSTICS.herbs>150);
  const original=JSON.stringify(w.TCM_DATA.map(f=>({id:f.id,name:f.name,dose:f.dose,source:f.source})));
- assert.equal(doc.querySelectorAll('.module-card').length,4);
+ assert.equal(doc.querySelectorAll('.module-card').length,4);assert.ok(doc.querySelector('a[href="study.html#today-review"]'));assert.equal(doc.querySelector('a[href="./ocr/"]'),null);
  assert.equal(doc.querySelectorAll('.bottom-nav a').length,5);
  await go(w,'formula');assert.match(doc.getElementById('resultCount').textContent,/184/);
  input(w,'桂枝汤');assert.ok(doc.querySelector('#results a[href="#formula/8"]'));
@@ -82,12 +82,17 @@ function input(w,text){const s=w.document.getElementById('search');s.value=text;
  console.log('Diagnostics:',JSON.stringify(w.TCM_DIAGNOSTICS));
  d.window.close();
  const old=await load(BASE+'study.html');const ow=old.window;
- assert.ok(ow.document.querySelector('[data-fc-action="reveal"]'));
+ ow.document.getElementById('fcRecapMode').click();assert.match(ow.document.getElementById('fcRecapPanel').textContent,/今天还没有/);ow.document.getElementById('fcRecapStart').click();assert.ok(ow.document.querySelector('[data-fc-action="reveal"]'));
  ow.document.querySelector('[data-fc-action="reveal"]').click();
  assert.ok(ow.document.querySelector('[data-fc-action="rate"]'));
  ow.document.querySelector('[data-grade="3"]').click();
  const fsrs=JSON.parse(ow.localStorage.getItem('tcm-daily-fsrs6-v1'));assert.ok(Object.keys(fsrs.records).length>0);
  assert.ok(!Object.keys(fsrs.records).some(id=>['131','135'].includes(id)));
+ const studiedID=Object.keys(fsrs.records)[0];const snapshot=ow.localStorage.getItem('tcm-daily-fsrs6-v1');
+ ow.document.getElementById('fcRecapMode').click();assert.equal(ow.document.querySelectorAll('.fc-recap-item').length,1);assert.equal(ow.document.querySelector('.fc-recap-item').dataset.recapId,studiedID);assert.match(ow.document.querySelector('.fc-recap-grade').textContent,/掌握/);
+ ow.document.getElementById('fcRecapExpand').click();assert.equal(ow.document.querySelector('.fc-recap-item').open,true);assert.ok(ow.document.querySelector('.fc-recap-body .fc-original'));ow.document.getElementById('fcRecapCollapse').click();assert.equal(ow.document.querySelector('.fc-recap-item').open,false);assert.equal(ow.localStorage.getItem('tcm-daily-fsrs6-v1'),snapshot);
+ const past=new Date();past.setDate(past.getDate()-1);const copy={...fsrs,records:{...fsrs.records, 184:{...fsrs.records[studiedID],lastAt:past.getTime(),firstAt:past.getTime()}}};const recall=await load(BASE+'study.html#today-review',copy);assert.equal(recall.window.document.querySelectorAll('.fc-recap-item').length,1);assert.equal(recall.window.document.querySelector('.fc-recap-item').dataset.recapId,studiedID);recall.window.close();
+
  assert.equal(errors.length,0,errors.join('\n'));
  ow.close();console.log('PASS: existing daily review reveals, grades, schedules, and saves using the original FSRS storage key.');
  if(server)server.close();
