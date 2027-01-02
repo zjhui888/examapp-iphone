@@ -28,3 +28,6 @@ main,article,aside,.line-card,.study-card,.drug-card,.dose-card,.clinical-box,.p
   html[data-font-large="true"] .drug-grid,html[data-font-large="true"] .support-dose-grid{grid-template-columns:1fr}
 }
 @media print{html{font-size:16px!important}}
+.cancer-button small{overflow-wrap:normal;word-break:normal}
+html[data-font-large="true"] .workspace{grid-template-columns:265px minmax(0,1fr)}
+@media(max-width:640px){html[data-font-large="true"] .workspace{display:block}}
