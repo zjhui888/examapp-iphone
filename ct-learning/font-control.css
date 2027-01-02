@@ -1,0 +1,15 @@
+/* Font-scale & responsive screen adaptation for CT Learning */
+html{font-size:calc(16px * var(--font-scale, 1))!important}
+html,body,#root{max-width:100%;overflow-x:clip}
+body{min-width:0!important}
+.main,.lesson,.analysis,.viewer-card,.cb-card,.source-card{min-width:0;overflow-wrap:anywhere}
+.brand-link strong,.brand-link small{white-space:normal}
+.viewer-top,.viewer-tools,.case-selector,.button-row,.section-line,.marker-detail,.slice-bar{flex-wrap:wrap}
+.case-selector button,.btn,.viewer-btn{white-space:normal;text-align:center}
+@media(max-width:720px){
+  .topbar{grid-template-columns:auto minmax(0,1fr);height:auto;padding:.45rem .65rem}
+  .slice-label{grid-template-columns:1fr}
+  html[data-font-large="true"] .stats-grid{grid-template-columns:1fr}
+  html[data-font-large="true"] .module-grid.two,html[data-font-large="true"] .module-grid.three{grid-template-columns:1fr}
+}
+@media print{html{font-size:16px!important}}
